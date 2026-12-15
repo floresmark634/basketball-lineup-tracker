@@ -7140,7 +7140,70 @@ const body =
 document.getElementById("boxScore");
 
 body.innerHTML = "";
+const liveTeamTotals =
+roster.reduce(
+(totals, player) => {
 
+totals.points += Number(player.points || 0);
+
+totals.fgMade += Number(player.fgMade || 0);
+totals.fgAtt += Number(player.fgAtt || 0);
+
+totals.threeMade += Number(player.threeMade || 0);
+totals.threeAtt += Number(player.threeAtt || 0);
+
+totals.ftMade += Number(player.ftMade || 0);
+totals.ftAtt += Number(player.ftAtt || 0);
+
+totals.oreb += Number(player.oreb || 0);
+totals.dreb += Number(player.dreb || 0);
+
+totals.ast += Number(player.ast || 0);
+totals.stl += Number(player.stl || 0);
+totals.blk += Number(player.blk || 0);
+totals.to += Number(player.to || 0);
+totals.pf += Number(player.pf || 0);
+
+return totals;
+
+},
+{
+points:0,
+fgMade:0,
+fgAtt:0,
+threeMade:0,
+threeAtt:0,
+ftMade:0,
+ftAtt:0,
+oreb:0,
+dreb:0,
+ast:0,
+stl:0,
+blk:0,
+to:0,
+pf:0
+}
+);
+
+const liveTeamRebounds =
+liveTeamTotals.oreb +
+liveTeamTotals.dreb;
+
+const livePct = (
+made,
+attempted
+) => {
+
+if (!attempted) {
+return "0.0%";
+}
+
+return (
+(made / attempted) * 100
+).toFixed(1) + "%";
+
+};
+  
 roster.forEach(player => {
 
 const rebounds =
@@ -7220,6 +7283,56 @@ ${formatPM(player.plusMinus)}
 `;
 
 });
+
+body.innerHTML += `
+<tr>
+
+<td></td>
+
+<td>
+<strong>TEAM TOTALS</strong>
+</td>
+
+<td>—</td>
+
+<td>
+<strong>${liveTeamTotals.points}</strong>
+</td>
+
+<td>
+<strong>
+${liveTeamTotals.fgMade}/${liveTeamTotals.fgAtt}
+(${livePct(liveTeamTotals.fgMade,liveTeamTotals.fgAtt)})
+</strong>
+</td>
+
+<td>
+<strong>
+${liveTeamTotals.threeMade}/${liveTeamTotals.threeAtt}
+(${livePct(liveTeamTotals.threeMade,liveTeamTotals.threeAtt)})
+</strong>
+</td>
+
+<td>
+<strong>
+${liveTeamTotals.ftMade}/${liveTeamTotals.ftAtt}
+(${livePct(liveTeamTotals.ftMade,liveTeamTotals.ftAtt)})
+</strong>
+</td>
+
+<td><strong>${liveTeamTotals.oreb}</strong></td>
+<td><strong>${liveTeamTotals.dreb}</strong></td>
+<td><strong>${liveTeamRebounds}</strong></td>
+<td><strong>${liveTeamTotals.ast}</strong></td>
+<td><strong>${liveTeamTotals.stl}</strong></td>
+<td><strong>${liveTeamTotals.blk}</strong></td>
+<td><strong>${liveTeamTotals.to}</strong></td>
+<td><strong>${liveTeamTotals.pf}</strong></td>
+<td>—</td>
+
+</tr>
+`;
+
 }
 
 function renderLineups() {
