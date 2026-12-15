@@ -8635,6 +8635,119 @@ player.plusMinus || 0
 
 })
 .join("");
+
+const teamTotals =
+(game.players || [])
+.reduce(
+(totals, player) => {
+
+totals.points += Number(player.points || 0);
+
+totals.fgMade += Number(player.fgMade || 0);
+totals.fgAtt += Number(player.fgAtt || 0);
+
+totals.threeMade += Number(player.threeMade || 0);
+totals.threeAtt += Number(player.threeAtt || 0);
+
+totals.ftMade += Number(player.ftMade || 0);
+totals.ftAtt += Number(player.ftAtt || 0);
+
+totals.oreb += Number(player.oreb || 0);
+totals.dreb += Number(player.dreb || 0);
+
+totals.ast += Number(player.ast || 0);
+totals.stl += Number(player.stl || 0);
+totals.blk += Number(player.blk || 0);
+totals.to += Number(player.to || 0);
+totals.pf += Number(player.pf || 0);
+
+return totals;
+
+},
+{
+points:0,
+fgMade:0,
+fgAtt:0,
+threeMade:0,
+threeAtt:0,
+ftMade:0,
+ftAtt:0,
+oreb:0,
+dreb:0,
+ast:0,
+stl:0,
+blk:0,
+to:0,
+pf:0
+}
+);
+
+const teamRebounds =
+teamTotals.oreb +
+teamTotals.dreb;
+
+const pct = (
+made,
+attempted
+) => {
+
+if (!attempted) {
+return "0.0%";
+}
+
+return (
+(made / attempted) * 100
+).toFixed(1) + "%";
+
+};
+
+const teamTotalsRow = `
+<tr>
+<td></td>
+
+<td>
+<strong>TEAM TOTALS</strong>
+</td>
+
+<td>—</td>
+
+<td>
+<strong>${teamTotals.points}</strong>
+</td>
+
+<td>
+<strong>
+${teamTotals.fgMade}/${teamTotals.fgAtt}
+(${pct(teamTotals.fgMade,teamTotals.fgAtt)})
+</strong>
+</td>
+
+<td>
+<strong>
+${teamTotals.threeMade}/${teamTotals.threeAtt}
+(${pct(teamTotals.threeMade,teamTotals.threeAtt)})
+</strong>
+</td>
+
+<td>
+<strong>
+${teamTotals.ftMade}/${teamTotals.ftAtt}
+(${pct(teamTotals.ftMade,teamTotals.ftAtt)})
+</strong>
+</td>
+
+<td><strong>${teamTotals.oreb}</strong></td>
+<td><strong>${teamTotals.dreb}</strong></td>
+<td><strong>${teamRebounds}</strong></td>
+<td><strong>${teamTotals.ast}</strong></td>
+<td><strong>${teamTotals.stl}</strong></td>
+<td><strong>${teamTotals.blk}</strong></td>
+<td><strong>${teamTotals.to}</strong></td>
+<td><strong>${teamTotals.pf}</strong></td>
+<td>—</td>
+</tr>
+`;
+  
 const completedGameButtons =
 editMode
 ? `
@@ -8717,6 +8830,7 @@ ${completedShotChart(game)}
 
 <tbody>
 ${playerRows}
+${teamTotalsRow}
 </tbody>
 
 </table>
