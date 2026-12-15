@@ -7842,6 +7842,12 @@ stats.ftAtt !== null
 }</td>
 
 <td>${
+stats
+? display(stats.turnovers)
+: "—"
+}</td>
+
+<td>${
 stats && stats.ourFastBreak !== null
 ? stats.ourFastBreak
 : "—"
