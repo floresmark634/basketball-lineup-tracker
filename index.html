@@ -4429,6 +4429,8 @@ stints = [];
 
 playerSeconds = {};
 
+shotAttempts = [];
+  
 roster.forEach(player => {
 playerSeconds[player.id] = 0;
 });
@@ -4699,6 +4701,10 @@ state.currentStint || null;
 
 playerSeconds =
 state.playerSeconds || {};
+
+shotAttempts =
+state.shotAttempts || [];
+  
 }
 
 function saveActiveGame() {
@@ -6513,6 +6519,11 @@ JSON.parse(
 JSON.stringify(playerSeconds)
 ),
 
+shotAttempts:
+JSON.parse(
+JSON.stringify(shotAttempts)
+),
+  
 timingVersion:1
 
 };
