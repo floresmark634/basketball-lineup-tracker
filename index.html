@@ -7842,6 +7842,20 @@ stats.ftAtt !== null
 }</td>
 
 <td>${
+stats &&
+stats.ftMade !== null &&
+stats.ftAtt !== null
+? (
+stats.ftAtt > 0
+? Math.round(
+(stats.ftMade / stats.ftAtt) * 100
+) + "%"
+: "0%"
+)
+: "—"
+}</td>
+
+<td>${
 stats
 ? display(stats.turnovers)
 : "—"
@@ -7929,6 +7943,7 @@ return `
 <th>DREB</th>
 <th>REB +/-</th>
 <th>FT</th>
+<th>FT%</th>
 <th>TO</th>
 <th>FB PTS</th>
 <th>FB +/-</th>
