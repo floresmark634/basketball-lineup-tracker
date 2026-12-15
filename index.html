@@ -10028,7 +10028,8 @@ Totals
 
 renderSeasonPlayerTable(
 view,
-totals
+totals,
+gamesToUse
 );
 
 renderSeasonLineupTable(
@@ -10062,7 +10063,8 @@ showAll,
 }
 function renderSeasonPlayerTable(
 view,
-totals
+totals,
+gamesToUse
 ) {
 
 const players =
@@ -10206,6 +10208,156 @@ player.games
 `;
 
 });
+
+const teamGameCount =
+gamesToUse.length;
+
+const teamPerGame =
+players.reduce(
+(totals, player) => {
+
+totals.points += Number(player.points || 0);
+totals.oreb += Number(player.oreb || 0);
+totals.dreb += Number(player.dreb || 0);
+totals.ast += Number(player.ast || 0);
+totals.stl += Number(player.stl || 0);
+totals.blk += Number(player.blk || 0);
+totals.to += Number(player.to || 0);
+totals.pf += Number(player.pf || 0);
+totals.seconds += Number(player.seconds || 0);
+totals.plusMinus += Number(player.plusMinus || 0);
+
+return totals;
+
+},
+{
+points:0,
+oreb:0,
+dreb:0,
+ast:0,
+stl:0,
+blk:0,
+to:0,
+pf:0,
+seconds:0,
+plusMinus:0
+}
+);
+
+const teamRebounds =
+teamPerGame.oreb +
+teamPerGame.dreb;
+
+rows += `
+<tr>
+
+<td></td>
+
+<td>
+<strong>TEAM TOTALS</strong>
+</td>
+
+<td>
+<strong>${teamGameCount}</strong>
+</td>
+
+<td>—</td>
+
+<td>—</td>
+
+<td>
+<strong>
+${statAverage(
+teamPerGame.points,
+teamGameCount
+)}
+</strong>
+</td>
+
+<td>
+<strong>
+${statAverage(
+teamRebounds,
+teamGameCount
+)}
+</strong>
+</td>
+
+<td>
+<strong>
+${statAverage(
+teamPerGame.oreb,
+teamGameCount
+)}
+</strong>
+</td>
+
+<td>
+<strong>
+${statAverage(
+teamPerGame.dreb,
+teamGameCount
+)}
+</strong>
+</td>
+
+<td>
+<strong>
+${statAverage(
+teamPerGame.ast,
+teamGameCount
+)}
+</strong>
+</td>
+
+<td>
+<strong>
+${statAverage(
+teamPerGame.stl,
+teamGameCount
+)}
+</strong>
+</td>
+
+<td>
+<strong>
+${statAverage(
+teamPerGame.blk,
+teamGameCount
+)}
+</strong>
+</td>
+
+<td>
+<strong>
+${statAverage(
+teamPerGame.to,
+teamGameCount
+)}
+</strong>
+</td>
+
+<td>
+<strong>
+${statAverage(
+teamPerGame.pf,
+teamGameCount
+)}
+</strong>
+</td>
+
+<td>
+<strong>
+${statAverage(
+teamPerGame.plusMinus,
+teamGameCount
+)}
+</strong>
+</td>
+
+</tr>
+`;
+
 }
 
 if (view === "shooting") {
