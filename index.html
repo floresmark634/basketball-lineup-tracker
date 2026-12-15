@@ -3040,6 +3040,8 @@ let pendingShotX = null;
 let pendingShotY = null;
 let pendingShotType = null;
 
+let shotAttempts = [];
+  
 let selectedSubOut = [];
 let selectedSubIn = [];
 
@@ -4747,6 +4749,8 @@ currentStint,
 
 playerSeconds,
 
+shotAttempts,
+
 timingVersion:1
 
 })
@@ -5340,6 +5344,44 @@ if (!player) {
 return;
 }
 
+if (
+pendingShotX !== null &&
+pendingShotY !== null &&
+(
+type === "2PM" ||
+type === "3PM" ||
+type === "2MISS" ||
+type === "3MISS"
+)
+) {
+
+shotAttempts.push({
+
+playerId:
+Number(player.id),
+
+x:
+Number(pendingShotX),
+
+y:
+Number(pendingShotY),
+
+type:
+pendingShotType,
+
+made:
+type === "2PM" ||
+type === "3PM",
+
+period:
+periodState
+? Number(periodState.number)
+: null
+
+});
+
+}
+  
 ensureCurrentLineup();
 
 const lineup =
