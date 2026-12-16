@@ -10470,8 +10470,134 @@ ${efg}
 `;
 
 });
-}
 
+const teamShooting =
+players.reduce(
+(totals, player) => {
+
+totals.fgMade += Number(player.fgMade || 0);
+totals.fgAtt += Number(player.fgAtt || 0);
+
+totals.threeMade += Number(player.threeMade || 0);
+totals.threeAtt += Number(player.threeAtt || 0);
+
+totals.ftMade += Number(player.ftMade || 0);
+totals.ftAtt += Number(player.ftAtt || 0);
+
+return totals;
+
+},
+{
+fgMade:0,
+fgAtt:0,
+threeMade:0,
+threeAtt:0,
+ftMade:0,
+ftAtt:0
+}
+);
+
+const teamTwoMade =
+teamShooting.fgMade -
+teamShooting.threeMade;
+
+const teamTwoAttempts =
+teamShooting.fgAtt -
+teamShooting.threeAtt;
+
+const teamEfg =
+teamShooting.fgAtt
+? (
+(
+teamShooting.fgMade +
+0.5 * teamShooting.threeMade
+) /
+teamShooting.fgAtt *
+100
+).toFixed(1) + "%"
+: "—";
+
+rows += `
+<tr>
+
+<td></td>
+
+<td>
+<strong>TEAM TOTALS</strong>
+</td>
+
+<td>
+<strong>${gamesToUse.length}</strong>
+</td>
+
+<td>
+<strong>
+${teamShooting.fgMade}/${teamShooting.fgAtt}
+</strong>
+</td>
+
+<td>
+<strong>
+${statPercent(
+teamShooting.fgMade,
+teamShooting.fgAtt
+)}
+</strong>
+</td>
+
+<td>
+<strong>
+${teamTwoMade}/${teamTwoAttempts}
+</strong>
+</td>
+
+<td>
+<strong>
+${statPercent(
+teamTwoMade,
+teamTwoAttempts
+)}
+</strong>
+</td>
+
+<td>
+<strong>
+${teamShooting.threeMade}/${teamShooting.threeAtt}
+</strong>
+</td>
+
+<td>
+<strong>
+${statPercent(
+teamShooting.threeMade,
+teamShooting.threeAtt
+)}
+</strong>
+</td>
+
+<td>
+<strong>
+${teamShooting.ftMade}/${teamShooting.ftAtt}
+</strong>
+</td>
+
+<td>
+<strong>
+${statPercent(
+teamShooting.ftMade,
+teamShooting.ftAtt
+)}
+</strong>
+</td>
+
+<td>
+<strong>${teamEfg}</strong>
+</td>
+
+</tr>
+`;
+
+}
 if (view === "totals") {
 
 headers = `
