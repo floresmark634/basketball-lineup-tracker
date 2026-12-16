@@ -3075,6 +3075,7 @@ let history = [];
 
 let currentGameInfo = null;
 let selectedSeason = null;
+let selectedTournamentName = null; 
 let selectedPlayerPageId = null;
 /*
 NEW TIMING DATA
@@ -9896,20 +9897,62 @@ statsFunction =
 }
 if (scope === "tournament") {
 
-gamesToUse =
+const tournamentGames =
 team.games.filter(
 game =>
 game.gameType === "tournament"
+);
+
+const tournamentNames =
+[
+...new Set(
+tournamentGames.map(
+game =>
+(
+game.tournamentName || ""
+).trim() ||
+"Unassigned Tournament"
+)
+)
+];
+
+if (
+!selectedTournamentName ||
+!tournamentNames.includes(
+selectedTournamentName
+)
+) {
+
+selectedTournamentName =
+tournamentNames.length
+? tournamentNames[0]
+: null;
+
+}
+
+gamesToUse =
+tournamentGames.filter(
+game =>
+(
+(
+game.tournamentName || ""
+).trim() ||
+"Unassigned Tournament"
+) === selectedTournamentName
 );
 
 navKey =
 "tournament";
 
 dashboardTitle =
-"Tournament Dashboard";
+selectedTournamentName
+? `${selectedTournamentName} Dashboard`
+: "Tournament Dashboard";
 
 lineupTitle =
-"Tournament Lineup Stats";
+selectedTournamentName
+? `${selectedTournamentName} Lineup Stats`
+: "Tournament Lineup Stats";
 
 statsFunction =
 "showTournamentStats";
@@ -9977,11 +10020,48 @@ document
 )
 .innerHTML = `
 
-<div class="card">
-
-<h2>${dashboardTitle}</h2>
-
 <div class="center">
+
+${
+scope === "tournament"
+? `
+<select
+onchange="
+selectedTournamentName=this.value;
+showTournamentStats('${view}');
+"
+>
+${[
+...new Set(
+team.games
+.filter(
+game =>
+game.gameType === "tournament"
+)
+.map(
+game =>
+(
+game.tournamentName || ""
+).trim() ||
+"Unassigned Tournament"
+)
+)
+]
+.map(
+name => `
+<option
+value="${escapeHtml(name)}"
+${name === selectedTournamentName ? "selected" : ""}
+>
+${escapeHtml(name)}
+</option>
+`
+)
+.join("")}
+</select>
+`
+: ""
+}
 
 </div>
 
