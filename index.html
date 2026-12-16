@@ -8408,7 +8408,20 @@ game.ourScore =
 sum + Number(player.points || 0),
 0
 );
+const tournamentNameInput =
+document.getElementById(
+"completedTournamentName"
+);
 
+if (
+game.gameType === "tournament" &&
+tournamentNameInput
+) {
+
+game.tournamentName =
+tournamentNameInput.value.trim();
+
+}
 persistTeams();
 
 viewCompletedGame(id);
