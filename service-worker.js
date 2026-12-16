@@ -1,5 +1,4 @@
-const CACHE_NAME = "cmt-basketball-v3";
-
+const CACHE_NAME = "cmt-basketball-v4";
 const APP_FILES = [
   "./",
   "./index.html",
