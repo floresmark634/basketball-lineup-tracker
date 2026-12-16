@@ -10022,47 +10022,6 @@ document
 
 <div class="center">
 
-${
-scope === "tournament"
-? `
-<select
-onchange="
-selectedTournamentName=this.value;
-showTournamentStats('${view}');
-"
->
-${[
-...new Set(
-team.games
-.filter(
-game =>
-game.gameType === "tournament"
-)
-.map(
-game =>
-(
-game.tournamentName || ""
-).trim() ||
-"Unassigned Tournament"
-)
-)
-]
-.map(
-name => `
-<option
-value="${escapeHtml(name)}"
-${name === selectedTournamentName ? "selected" : ""}
->
-${escapeHtml(name)}
-</option>
-`
-)
-.join("")}
-</select>
-`
-: ""
-}
-
 </div>
 
 <div class="center">
@@ -10116,8 +10075,52 @@ ${gamesPlayed
 
 <div class="card">
 
-<h2>Player Stats</h2>
+<h2>
+Player Stats
 
+${
+scope === "tournament"
+? `
+<select
+style="margin-left:12px;"
+onchange="
+selectedTournamentName=this.value;
+showTournamentStats('${view}');
+"
+>
+${[
+...new Set(
+team.games
+.filter(
+game =>
+game.gameType === "tournament"
+)
+.map(
+game =>
+(
+game.tournamentName || ""
+).trim() ||
+"Unassigned Tournament"
+)
+)
+]
+.map(
+name => `
+<option
+value="${escapeHtml(name)}"
+${name === selectedTournamentName ? "selected" : ""}
+>
+${escapeHtml(name)}
+</option>
+`
+)
+.join("")}
+</select>
+`
+: ""
+}
+
+</h2>
 <div class="center">
 
 <button
