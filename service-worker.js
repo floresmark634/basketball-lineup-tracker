@@ -71,17 +71,42 @@ return;
 event.respondWith(
 
 caches.open(CACHE_NAME)
-.then(cache =>
+.then(async cache => {
 
-cache.match(event.request)
-.then(cachedResponse =>
+const cachedResponse =
+await cache.match(event.request);
 
-cachedResponse ||
-fetch(event.request)
+if (cachedResponse) {
+return cachedResponse;
+}
 
-)
+try {
 
-)
+const networkResponse =
+await fetch(event.request);
+
+if (
+event.request.method === "GET" &&
+networkResponse &&
+networkResponse.status === 200
+) {
+
+cache.put(
+event.request,
+networkResponse.clone()
+);
+
+}
+
+return networkResponse;
+
+} catch (error) {
+
+return cachedResponse;
+
+}
+
+})
 
 );
 
