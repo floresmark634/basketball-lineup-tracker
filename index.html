@@ -1689,6 +1689,15 @@ onclick="cloudPasskeySignIn()"
 >
 Sign in with Face ID / Fingerprint
 </button>
+
+<br><br>
+
+<button
+onclick="continueOffline()"
+>
+Continue Offline
+</button>
+  
 </p>
 
 <p
@@ -2865,7 +2874,21 @@ document
 renderHome();
 
 }
+function continueOffline() {
 
+document
+.getElementById("cloudLoginMessage")
+.textContent =
+"Offline mode — using data saved on this device.";
+
+document
+.getElementById("loginScreen")
+.classList
+.add("hidden");
+
+renderHome();
+
+}
 async function cloudSignUp() {
 
 const email =
