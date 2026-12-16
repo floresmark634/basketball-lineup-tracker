@@ -2073,13 +2073,30 @@ style="display:none;"
 <p>
 <label>
 Game Type:
-<select id="gameType">
+<select
+id="gameType"
+onchange="toggleTournamentName()"
+>
 <option value="regular">Regular Season</option>
 <option value="tournament">Tournament</option>
 </select>
 </label>
 </p>
 
+<p
+id="tournamentNameRow"
+style="display:none;"
+>
+<label>
+Tournament Name:
+<input
+id="tournamentName"
+type="text"
+placeholder="Example: Holiday Classic"
+>
+</label>
+</p>
+  
 <p>
 <label>
 <input
@@ -4303,6 +4320,16 @@ overtimeMinutes,
 gameType:
 document.getElementById("gameType").value,
 
+tournamentName:
+document
+.getElementById("gameType")
+.value === "tournament"
+? document
+.getElementById("tournamentName")
+.value
+.trim()
+: "",
+  
 conferenceGame:
 document.getElementById("conferenceGame").checked
 
@@ -4313,6 +4340,32 @@ showOnly("starterScreen");
 renderStarterChoices();
 }
 
+showOnly("starterScreen");
+
+renderStarterChoices();
+}
+
+function toggleTournamentName() {
+
+const gameType =
+document.getElementById("gameType");
+
+const row =
+document.getElementById("tournamentNameRow");
+
+if (!gameType || !row) {
+return;
+}
+
+row.style.display =
+gameType.value === "tournament"
+? ""
+: "none";
+
+}
+
+function renderStarterChoices() {
+  
 function renderStarterChoices() {
 
 const area =
