@@ -8965,7 +8965,36 @@ ${formatDate(game.date)}
 •
 ${escapeHtml(game.location)}
 </p>
+${
+game.gameType === "tournament"
+? `
+<p class="center">
 
+<strong>Tournament:</strong>
+
+${
+editMode
+? `
+<input
+id="completedTournamentName"
+type="text"
+value="${escapeHtml(game.tournamentName || "")}"
+placeholder="Tournament Name"
+style="margin-left:8px;"
+>
+`
+: `
+${escapeHtml(
+(game.tournamentName || "").trim() ||
+"Unassigned Tournament"
+)}
+`
+}
+
+</p>
+`
+: ""
+}
 <h3>Team Stats Breakdown</h3>
 
 ${completedPeriodRows(game)}
