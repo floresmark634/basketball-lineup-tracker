@@ -10692,6 +10692,101 @@ player.plusMinus
 `;
 
 });
+
+const teamTotalsSeason =
+players.reduce(
+(totals, player) => {
+
+totals.points += Number(player.points || 0);
+totals.oreb += Number(player.oreb || 0);
+totals.dreb += Number(player.dreb || 0);
+totals.ast += Number(player.ast || 0);
+totals.stl += Number(player.stl || 0);
+totals.blk += Number(player.blk || 0);
+totals.to += Number(player.to || 0);
+totals.pf += Number(player.pf || 0);
+totals.plusMinus += Number(player.plusMinus || 0);
+
+return totals;
+
+},
+{
+points:0,
+oreb:0,
+dreb:0,
+ast:0,
+stl:0,
+blk:0,
+to:0,
+pf:0,
+plusMinus:0
+}
+);
+
+const teamSeasonRebounds =
+teamTotalsSeason.oreb +
+teamTotalsSeason.dreb;
+
+rows += `
+<tr>
+
+<td></td>
+
+<td>
+<strong>TEAM TOTALS</strong>
+</td>
+
+<td>
+<strong>${gamesToUse.length}</strong>
+</td>
+
+<td>—</td>
+
+<td>
+<strong>${teamTotalsSeason.points}</strong>
+</td>
+
+<td>
+<strong>${teamTotalsSeason.oreb}</strong>
+</td>
+
+<td>
+<strong>${teamTotalsSeason.dreb}</strong>
+</td>
+
+<td>
+<strong>${teamSeasonRebounds}</strong>
+</td>
+
+<td>
+<strong>${teamTotalsSeason.ast}</strong>
+</td>
+
+<td>
+<strong>${teamTotalsSeason.stl}</strong>
+</td>
+
+<td>
+<strong>${teamTotalsSeason.blk}</strong>
+</td>
+
+<td>
+<strong>${teamTotalsSeason.to}</strong>
+</td>
+
+<td>
+<strong>${teamTotalsSeason.pf}</strong>
+</td>
+
+<td>
+<strong>
+${formatPM(teamTotalsSeason.plusMinus)}
+</strong>
+</td>
+
+</tr>
+`;
+
 }
 
 document
