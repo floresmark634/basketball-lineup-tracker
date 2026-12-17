@@ -8148,6 +8148,21 @@ game =>
 game.season === selectedSeason
 )
 : team.games;
+
+const playerSeasonShots =
+historyGames
+.flatMap(
+game =>
+Array.isArray(game.shotAttempts)
+? game.shotAttempts
+: []
+)
+.filter(
+shot =>
+Number(shot.playerId) ===
+Number(id)
+);
+  
 [...historyGames]
 .reverse()
 .forEach(game => {
@@ -11797,10 +11812,24 @@ game =>
 game.season === selectedSeason
 )
 : team.games;
+
+const playerSeasonShots =
+historyGames
+.flatMap(
+game =>
+Array.isArray(game.shotAttempts)
+? game.shotAttempts
+: []
+)
+.filter(
+shot =>
+Number(shot.playerId) ===
+Number(id)
+);
+
 [...historyGames]
 .reverse()
 .forEach(game => {
-
 const gamePlayer =
 (game.players || [])
 .find(
@@ -12125,6 +12154,10 @@ ${efg}
 
 </div>
 
+<h3>Season Shot Chart</h3>
+
+<div id="playerSeasonShotChart"></div>
+
 <h3>Game-by-Game</h3>
 
 <div class="tableWrap">
@@ -12176,6 +12209,22 @@ Back to Season Stats
 
 </div>
 `;
+
+const playerShotChartArea =
+document.getElementById(
+"playerSeasonShotChart"
+);
+
+if (playerShotChartArea) {
+
+playerShotChartArea.innerHTML =
+completedShotChart({
+shotAttempts:
+playerSeasonShots
+});
+
+}
+
 }
 
 /*
