@@ -11813,6 +11813,20 @@ game.season === selectedSeason
 )
 : team.games;
 
+const playerSeasonShots =
+historyGames
+.flatMap(
+game =>
+Array.isArray(game.shotAttempts)
+? game.shotAttempts
+: []
+)
+.filter(
+shot =>
+Number(shot.playerId) ===
+Number(id)
+);
+
 [...historyGames]
 .reverse()
 .forEach(game => {
