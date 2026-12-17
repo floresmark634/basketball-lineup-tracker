@@ -6371,19 +6371,21 @@ if (selectedWasSubbedOut) {
 
 selectedPlayerId = null;
 
-document
-.getElementById(
-"selectedPlayerTitle"
-)
-.textContent =
-"SELECT A PLAYER";
-
-document
-.getElementById(
+const message =
+document.getElementById(
 "noPlayerMessage"
-)
-.classList
-.remove("hidden");
+);
+
+if (message) {
+
+message.textContent =
+"Select a player";
+
+message.classList.remove(
+"hidden"
+);
+
+}
 
 }
 
