@@ -7889,6 +7889,20 @@ stats.ftAtt !== null
 }</td>
 
 <td>${
+stats &&
+stats.ftMade !== null &&
+stats.ftAtt !== null
+? (
+stats.ftAtt > 0
+? Math.round(
+(stats.ftMade / stats.ftAtt) * 100
+) + "%"
+: "0%"
+)
+: "—"
+}</td>
+
+<td>${
 stats && stats.turnovers !== null
 ? stats.turnovers
 : "—"
