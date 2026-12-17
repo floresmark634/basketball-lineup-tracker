@@ -2989,6 +2989,17 @@ document.getElementById(
 "cloudLoginMessage"
 );
 
+const localTeams =
+loadTeams();
+
+const lastUserId =
+localStorage.getItem(
+"cmtLastSignedInUserId"
+);
+
+const sameUser =
+lastUserId === String(userId);
+
 const {
 data,
 error
@@ -3014,21 +3025,169 @@ return;
 
 if (data && Array.isArray(data.teams)) {
 
-teams = data.teams;
+let mergedTeams =
+data.teams;
+
+/*
+Only merge local offline data if
+this device was previously signed in
+to the SAME account.
+*/
+
+if (sameUser) {
+
+const teamMap =
+new Map();
+
+data.teams.forEach(team => {
+
+teamMap.set(
+String(team.id),
+JSON.parse(
+JSON.stringify(team)
+)
+);
+
+});
+
+localTeams.forEach(localTeam => {
+
+const key =
+String(localTeam.id);
+
+const cloudTeam =
+teamMap.get(key);
+
+if (!cloudTeam) {
+
+teamMap.set(
+key,
+JSON.parse(
+JSON.stringify(localTeam)
+)
+);
+
+return;
+}
+
+/*
+Merge completed games.
+Keep cloud games and add any
+offline/local games that are missing.
+*/
+
+const gameMap =
+new Map();
+
+(cloudTeam.games || [])
+.forEach(game => {
+
+gameMap.set(
+String(game.id),
+game
+);
+
+});
+
+(localTeam.games || [])
+.forEach(game => {
+
+gameMap.set(
+String(game.id),
+game
+);
+
+});
+
+teamMap.set(
+key,
+{
+...cloudTeam,
+...localTeam,
+games:
+Array.from(
+gameMap.values()
+)
+}
+);
+
+});
+
+mergedTeams =
+Array.from(
+teamMap.values()
+);
+
+}
+
+teams =
+mergedTeams;
 
 localStorage.setItem(
 TEAMS_KEY,
 JSON.stringify(teams)
 );
 
+/*
+Remember which account owns the
+local data on this device.
+*/
+
+localStorage.setItem(
+"cmtLastSignedInUserId",
+String(userId)
+);
+
+/*
+If we merged offline changes,
+push the merged copy back to cloud.
+*/
+
+if (sameUser) {
+
+const {
+error: mergeSaveError
+} =
+await supabaseClient
+.from("cmt_user_data")
+.update({
+teams: teams,
+updated_at:
+new Date().toISOString()
+})
+.eq("user_id", userId);
+
+if (mergeSaveError) {
+
+console.error(
+"Offline merge save failed:",
+mergeSaveError
+);
+
+}
+
+}
+
 return;
 }
+
+/*
+Brand-new account:
+start completely empty.
+Do NOT import another account's
+local data.
+*/
 
 teams = [];
 
 localStorage.setItem(
 TEAMS_KEY,
 JSON.stringify(teams)
+);
+
+localStorage.setItem(
+"cmtLastSignedInUserId",
+String(userId)
 );
 
 const {
