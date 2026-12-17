@@ -2655,6 +2655,17 @@ class="lineupStats">
 
 </div>
 
+<!-- LIVE SHOT CHART -->
+<div class="card">
+
+<h2>Live Shot Chart</h2>
+
+<div id="liveGameDataShotChart"></div>
+
+</div>
+
+
+  
 <!-- BOX SCORE -->
 <div class="card">
 
@@ -6940,6 +6951,8 @@ document
 }
 function openGameDataPanel() {
 
+
+  
 document
 .getElementById(
 "gameDataPanel"
@@ -6948,6 +6961,26 @@ document
 .remove("hidden");
 
 }
+
+function renderLiveGameDataShotChart() {
+
+const area =
+document.getElementById(
+"liveGameDataShotChart"
+);
+
+if (!area) {
+return;
+}
+
+area.innerHTML =
+completedShotChart({
+shotAttempts:
+shotAttempts
+});
+
+}
+  
 function renderGame() {
 
 const team =
@@ -6997,6 +7030,7 @@ renderBoxScore();
 renderLineups();
 renderCurrentLineup();
 renderTeamStatsBreakdown();
+renderLiveGameDataShotChart();
 renderTimeouts();
 renderLog();
 
