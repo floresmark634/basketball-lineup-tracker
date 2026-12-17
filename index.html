@@ -5069,6 +5069,34 @@ return;
 
 if (!data || !data.active_game) {
 
+const localActive =
+getActiveGame();
+
+if (
+localActive &&
+teams.some(
+team =>
+Number(team.id) ===
+Number(localActive.teamId)
+)
+) {
+
+/*
+The active game belongs to a team
+in this signed-in account.
+Keep the local game and upload it.
+*/
+
+await saveActiveGameToCloud();
+
+return;
+}
+
+/*
+No valid local active game for
+this account.
+*/
+
 localStorage.removeItem(
 ACTIVE_GAME_KEY
 );
@@ -7984,6 +8012,7 @@ area.innerHTML = `
 <th>DREB</th>
 <th>REB +/-</th>
 <th>FT</th>
+<th>FT%</th>
 <th>TO</th>
 <th>FB PTS</th>
 <th>FB +/-</th>
