@@ -8868,139 +8868,457 @@ Array.isArray(game.shotAttempts)
 : [];
 
 if (!shots.length) {
+
 return `
 <p class="center smallText">
 No shot-location data available.
 </p>
 `;
+
 }
 
+/*
+NBA-STYLE ZONES
+
+Rim
+Paint
+5 midrange zones
+5 three-point zones
+*/
+
 const zones = {
-leftCorner3:{ made:0, attempts:0 },
-leftWing3:{ made:0, attempts:0 },
-top3:{ made:0, attempts:0 },
-rightWing3:{ made:0, attempts:0 },
-rightCorner3:{ made:0, attempts:0 },
 
-leftBaseline:{ made:0, attempts:0 },
-leftElbow:{ made:0, attempts:0 },
-centerPaint:{ made:0, attempts:0 },
-rightElbow:{ made:0, attempts:0 },
-rightBaseline:{ made:0, attempts:0 },
+rim:{
+made:0,
+attempts:0
+},
 
-rim:{ made:0, attempts:0 },
-paintNonRim:{ made:0, attempts:0 }
+paint:{
+made:0,
+attempts:0
+},
+
+leftBaseline:{
+made:0,
+attempts:0
+},
+
+leftMid:{
+made:0,
+attempts:0
+},
+
+centerMid:{
+made:0,
+attempts:0
+},
+
+rightMid:{
+made:0,
+attempts:0
+},
+
+rightBaseline:{
+made:0,
+attempts:0
+},
+
+leftCorner3:{
+made:0,
+attempts:0
+},
+
+leftWing3:{
+made:0,
+attempts:0
+},
+
+top3:{
+made:0,
+attempts:0
+},
+
+rightWing3:{
+made:0,
+attempts:0
+},
+
+rightCorner3:{
+made:0,
+attempts:0
+}
+
 };
+
+
+/*
+Assign every saved shot to ONE zone.
+*/
 
 shots.forEach(shot => {
 
-const x = Number(shot.x);
-const y = Number(shot.y);
+const x =
+Number(shot.x);
 
-if (!Number.isFinite(x) || !Number.isFinite(y)) {
+const y =
+Number(shot.y);
+
+if (
+!Number.isFinite(x) ||
+!Number.isFinite(y)
+) {
 return;
 }
 
+const dx =
+x - 250;
+
+const dy =
+y - 65;
+
 const distance =
-Math.hypot(x - 250, y - 65);
+Math.hypot(
+dx,
+dy
+);
 
 let zone = null;
 
-/* CORNER 3s */
-if (x <= 35 && y <= 145) {
-zone = zones.leftCorner3;
-}
-else if (x >= 465 && y <= 145) {
-zone = zones.rightCorner3;
+
+/*
+CORNER THREES
+*/
+
+if (
+x <= 35 &&
+y <= 145
+) {
+
+zone =
+zones.leftCorner3;
+
 }
 
-/* ABOVE THE BREAK 3s */
-else if (distance >= 230) {
-if (x < 170) {
-zone = zones.leftWing3;
-} else if (x > 330) {
-zone = zones.rightWing3;
-} else {
-zone = zones.top3;
-}
+else if (
+x >= 465 &&
+y <= 145
+) {
+
+zone =
+zones.rightCorner3;
+
 }
 
-/* RIM */
-else if (distance <= 55) {
-zone = zones.rim;
+
+/*
+ABOVE-THE-BREAK THREES
+*/
+
+else if (
+distance >= 230
+) {
+
+if (x < 175) {
+
+zone =
+zones.leftWing3;
+
 }
 
-/* PAINT NON-RIM */
-else if (x >= 170 && x <= 330 && y <= 200) {
-zone = zones.paintNonRim;
+else if (x > 325) {
+
+zone =
+zones.rightWing3;
+
 }
 
-/* SHORT / MID 2s */
-else if (y <= 200 && x < 170) {
-zone = zones.leftBaseline;
-}
-else if (y <= 200 && x > 330) {
-zone = zones.rightBaseline;
-}
-else if (x < 210) {
-zone = zones.leftElbow;
-}
-else if (x > 290) {
-zone = zones.rightElbow;
-}
 else {
-zone = zones.centerPaint;
+
+zone =
+zones.top3;
+
 }
 
-if (!zone) return;
+}
+
+
+/*
+AT RIM
+*/
+
+else if (
+distance <= 60
+) {
+
+zone =
+zones.rim;
+
+}
+
+
+/*
+PAINT / LANE
+*/
+
+else if (
+x >= 170 &&
+x <= 330 &&
+y <= 200
+) {
+
+zone =
+zones.paint;
+
+}
+
+
+/*
+MIDRANGE
+*/
+
+else {
+
+const angle =
+Math.atan2(
+dy,
+dx
+) * 180 / Math.PI;
+
+
+/*
+Left baseline
+*/
+
+if (
+angle < -135 ||
+angle > 135
+) {
+
+zone =
+x < 250
+? zones.leftBaseline
+: zones.rightBaseline;
+
+}
+
+
+/*
+Left side
+*/
+
+else if (
+x < 175
+) {
+
+zone =
+zones.leftBaseline;
+
+}
+
+
+/*
+Right side
+*/
+
+else if (
+x > 325
+) {
+
+zone =
+zones.rightBaseline;
+
+}
+
+
+/*
+Left mid
+*/
+
+else if (
+x < 225
+) {
+
+zone =
+zones.leftMid;
+
+}
+
+
+/*
+Right mid
+*/
+
+else if (
+x > 275
+) {
+
+zone =
+zones.rightMid;
+
+}
+
+
+/*
+Center mid
+*/
+
+else {
+
+zone =
+zones.centerMid;
+
+}
+
+}
+
+
+if (!zone) {
+return;
+}
 
 zone.attempts += 1;
 
 if (shot.made) {
+
 zone.made += 1;
+
 }
 
 });
 
-const zoneColor = zone => {
+
+/*
+ZONE COLORS
+*/
+
+const zoneColor =
+zone => {
+
 if (!zone.attempts) {
+
 return "#f3f4f6";
+
 }
 
-const pct = zone.made / zone.attempts;
+const pct =
+zone.made /
+zone.attempts;
 
-if (pct >= 0.60) return "rgba(34,197,94,.35)";
-if (pct >= 0.45) return "rgba(250,204,21,.40)";
-return "rgba(239,68,68,.32)";
+
+/*
+Hot
+*/
+
+if (pct >= .60) {
+
+return "#86efac";
+
+}
+
+
+/*
+Average
+*/
+
+if (pct >= .45) {
+
+return "#fde68a";
+
+}
+
+
+/*
+Cold
+*/
+
+return "#fca5a5";
+
 };
 
-const zoneLabel = (zone, x, y) => {
-if (!zone.attempts) return "";
+
+/*
+ZONE LABELS
+*/
+
+const zoneLabel = (
+zone,
+x,
+y,
+size = 15
+) => {
+
+if (!zone.attempts) {
+return "";
+}
+
+const pct =
+(
+zone.made /
+zone.attempts *
+100
+)
+.toFixed(1);
 
 return `
+
+<g>
+
+<rect
+x="${x - 32}"
+y="${y - 21}"
+width="64"
+height="45"
+rx="5"
+fill="rgba(17,24,39,.68)"
+/>
+
 <text
 x="${x}"
-y="${y}"
+y="${y - 3}"
 text-anchor="middle"
-font-size="16"
+font-size="${size}"
 font-weight="700"
-fill="#111827"
+fill="white"
 >
-<tspan x="${x}" dy="0">${zone.made}/${zone.attempts}</tspan>
-<tspan x="${x}" dy="18">${((zone.made / zone.attempts) * 100).toFixed(1)}%</tspan>
+
+<tspan
+x="${x}"
+dy="0"
+>
+${zone.made}/${zone.attempts}
+</tspan>
+
+<tspan
+x="${x}"
+dy="17"
+>
+${pct}%
+</tspan>
+
 </text>
+
+</g>
 `;
+
 };
+
 
 return `
 
 <div class="center smallText">
+
 Green = Hot
+
 &nbsp; • &nbsp;
+
 Yellow = Average
+
 &nbsp; • &nbsp;
+
 Red = Cold
+
 </div>
+
 
 <svg
 class="completedShotCourt"
@@ -9014,175 +9332,491 @@ margin:10px auto 20px;
 "
 >
 
-<!-- LEFT CORNER 3 -->
+
+<defs>
+
+<!--
+Everything stays inside the court.
+-->
+
+<clipPath id="hotZoneCourtClip">
+
 <rect
 x="10"
 y="10"
-width="25"
-height="135"
-fill="${zoneColor(zones.leftCorner3)}"
+width="480"
+height="450"
+rx="4"
 />
 
-<!-- RIGHT CORNER 3 -->
-<rect
-x="465"
-y="10"
-width="25"
-height="135"
-fill="${zoneColor(zones.rightCorner3)}"
+</clipPath>
+
+</defs>
+
+
+<g
+clip-path="url(#hotZoneCourtClip)"
+>
+
+
+<!-- =====================
+THREE-POINT ZONES
+===================== -->
+
+
+<!-- LEFT CORNER 3 -->
+
+<path
+d="
+M 10 10
+L 35 10
+L 35 145
+L 10 145
+Z
+"
+fill="${zoneColor(
+zones.leftCorner3
+)}"
 />
+
 
 <!-- LEFT WING 3 -->
+
 <path
 d="
 M 10 145
+
 L 35 145
-L 90 290
-L 150 460
+
+A 238 238
+0 0 0
+150 275
+
+L 105 460
+
 L 10 460
+
 Z
 "
-fill="${zoneColor(zones.leftWing3)}"
+fill="${zoneColor(
+zones.leftWing3
+)}"
 />
+
 
 <!-- TOP 3 -->
+
 <path
 d="
-M 90 290
-L 410 290
-L 460 460
-L 40 460
+M 150 275
+
+A 238 238
+0 0 0
+350 275
+
+L 395 460
+
+L 105 460
+
 Z
 "
-fill="${zoneColor(zones.top3)}"
+fill="${zoneColor(
+zones.top3
+)}"
 />
+
 
 <!-- RIGHT WING 3 -->
+
 <path
 d="
-M 465 145
+M 350 275
+
+A 238 238
+0 0 0
+465 145
+
 L 490 145
 L 490 460
-L 350 460
-L 410 290
+L 395 460
+
 Z
 "
-fill="${zoneColor(zones.rightWing3)}"
+fill="${zoneColor(
+zones.rightWing3
+)}"
 />
 
-<!-- LEFT BASELINE / SHORT -->
+
+<!-- RIGHT CORNER 3 -->
+
+<path
+d="
+M 465 10
+L 490 10
+L 490 145
+L 465 145
+Z
+"
+fill="${zoneColor(
+zones.rightCorner3
+)}"
+/>
+
+
+
+<!-- =====================
+MIDRANGE ZONES
+===================== -->
+
+
+<!-- LEFT BASELINE MID -->
+
 <path
 d="
 M 35 10
 L 170 10
-L 170 200
-L 92 200
+L 170 155
+
+A 125 125
+0 0 1
+115 180
+
 L 35 145
+
 Z
 "
-fill="${zoneColor(zones.leftBaseline)}"
+fill="${zoneColor(
+zones.leftBaseline
+)}"
 />
 
-<!-- RIGHT BASELINE / SHORT -->
+
+<!-- LEFT MID -->
+
+<path
+d="
+M 115 180
+
+A 125 125
+0 0 0
+170 270
+
+L 205 215
+
+A 70 70
+0 0 1
+170 155
+
+Z
+"
+fill="${zoneColor(
+zones.leftMid
+)}"
+/>
+
+
+<!-- CENTER MID -->
+
+<path
+d="
+M 170 270
+
+A 125 125
+0 0 0
+330 270
+
+L 295 215
+
+A 70 70
+0 0 1
+205 215
+
+Z
+"
+fill="${zoneColor(
+zones.centerMid
+)}"
+/>
+
+
+<!-- RIGHT MID -->
+
+<path
+d="
+M 330 270
+
+A 125 125
+0 0 0
+385 180
+
+L 330 155
+
+A 70 70
+0 0 1
+295 215
+
+Z
+"
+fill="${zoneColor(
+zones.rightMid
+)}"
+/>
+
+
+<!-- RIGHT BASELINE MID -->
+
 <path
 d="
 M 330 10
 L 465 10
 L 465 145
-L 408 200
-L 330 200
+L 385 180
+
+A 125 125
+0 0 1
+330 155
+
 Z
 "
-fill="${zoneColor(zones.rightBaseline)}"
+fill="${zoneColor(
+zones.rightBaseline
+)}"
 />
 
-<!-- LEFT ELBOW -->
+
+
+<!-- =====================
+PAINT
+===================== -->
+
 <path
 d="
-M 92 200
+M 170 10
+L 330 10
+L 330 200
 L 170 200
-L 190 330
-L 120 360
-L 75 280
 Z
 "
-fill="${zoneColor(zones.leftElbow)}"
+fill="${zoneColor(
+zones.paint
+)}"
 />
 
-<!-- CENTER PAINT / FT AREA -->
-<path
-d="
-M 170 200
-L 330 200
-L 360 330
-L 140 330
-Z
-"
-fill="${zoneColor(zones.centerPaint)}"
+
+
+<!-- =====================
+RIM / RESTRICTED AREA
+===================== -->
+
+<circle
+cx="250"
+cy="65"
+r="60"
+fill="${zoneColor(
+zones.rim
+)}"
 />
 
-<!-- RIGHT ELBOW -->
-<path
-d="
-M 330 200
-L 408 200
-L 425 280
-L 380 360
-L 310 330
-Z
-"
-fill="${zoneColor(zones.rightElbow)}"
+
+</g>
+
+
+<!-- =====================
+COURT LINES
+===================== -->
+
+
+<rect
+x="10"
+y="10"
+width="480"
+height="450"
+rx="4"
+class="courtLine"
 />
 
-<!-- PAINT NON-RIM -->
+
 <rect
 x="170"
 y="10"
 width="160"
 height="190"
-fill="${zoneColor(zones.paintNonRim)}"
+class="courtLine"
 />
 
-<!-- RIM -->
+
+<circle
+cx="250"
+cy="200"
+r="60"
+class="courtLine"
+/>
+
+
+<line
+x1="220"
+y1="45"
+x2="280"
+y2="45"
+class="courtLine"
+/>
+
+
 <circle
 cx="250"
 cy="65"
-r="55"
-fill="${zoneColor(zones.rim)}"
+r="10"
+class="courtLine"
 />
 
-<!-- COURT LINES -->
-<rect x="10" y="10" width="480" height="450" rx="4" class="courtLine"/>
-<rect x="170" y="10" width="160" height="190" class="courtLine"/>
-<circle cx="250" cy="200" r="60" class="courtLine"/>
-<line x1="220" y1="45" x2="280" y2="45" class="courtLine"/>
-<circle cx="250" cy="65" r="10" class="courtLine"/>
-<path d="M 210 65 A 40 40 0 0 0 290 65" class="courtLine"/>
-<line x1="35" y1="10" x2="35" y2="145" class="courtLine"/>
-<line x1="465" y1="10" x2="465" y2="145" class="courtLine"/>
-<path d="M 35 145 A 238 238 0 0 0 465 145" class="courtLine"/>
-<path d="M 190 460 A 60 60 0 0 1 310 460" class="courtLine"/>
 
-<!-- LABELS -->
-${zoneLabel(zones.leftCorner3, 48, 85)}
-${zoneLabel(zones.rightCorner3, 452, 85)}
+<path
+d="
+M 210 65
+A 40 40
+0 0 0
+290 65
+"
+class="courtLine"
+/>
 
-${zoneLabel(zones.paintNonRim, 250, 145)}
-${zoneLabel(zones.rim, 250, 78)}
 
-${zoneLabel(zones.leftBaseline, 105, 125)}
-${zoneLabel(zones.rightBaseline, 395, 125)}
+<line
+x1="35"
+y1="10"
+x2="35"
+y2="145"
+class="courtLine"
+/>
 
-${zoneLabel(zones.leftElbow, 135, 265)}
-${zoneLabel(zones.centerPaint, 250, 270)}
-${zoneLabel(zones.rightElbow, 365, 265)}
 
-${zoneLabel(zones.leftWing3, 80, 385)}
-${zoneLabel(zones.top3, 250, 405)}
-${zoneLabel(zones.rightWing3, 420, 385)}
+<line
+x1="465"
+y1="10"
+x2="465"
+y2="145"
+class="courtLine"
+/>
+
+
+<path
+d="
+M 35 145
+A 238 238
+0 0 0
+465 145
+"
+class="courtLine"
+/>
+
+
+<path
+d="
+M 190 460
+A 60 60
+0 0 1
+310 460
+"
+class="courtLine"
+/>
+
+
+
+<!-- =====================
+STAT LABELS
+===================== -->
+
+
+${zoneLabel(
+zones.leftCorner3,
+48,
+80,
+13
+)}
+
+
+${zoneLabel(
+zones.rightCorner3,
+452,
+80,
+13
+)}
+
+
+${zoneLabel(
+zones.leftBaseline,
+100,
+112
+)}
+
+
+${zoneLabel(
+zones.leftMid,
+145,
+225
+)}
+
+
+${zoneLabel(
+zones.centerMid,
+250,
+270
+)}
+
+
+${zoneLabel(
+zones.rightMid,
+355,
+225
+)}
+
+
+${zoneLabel(
+zones.rightBaseline,
+400,
+112
+)}
+
+
+${zoneLabel(
+zones.rim,
+250,
+83
+)}
+
+
+${zoneLabel(
+zones.paint,
+250,
+160
+)}
+
+
+${zoneLabel(
+zones.leftWing3,
+85,
+375
+)}
+
+
+${zoneLabel(
+zones.top3,
+250,
+400
+)}
+
+
+${zoneLabel(
+zones.rightWing3,
+415,
+375
+)}
+
 
 </svg>
 `;
+
 }
 
 function combinedShotCharts(game) {
