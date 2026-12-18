@@ -8880,73 +8880,61 @@ No shot-location data available.
 const zones = {
 
 rim:{
-label:"Rim",
 made:0,
 attempts:0
 },
 
 paint:{
-label:"Paint",
 made:0,
 attempts:0
 },
 
 leftShort:{
-label:"Left Short",
 made:0,
 attempts:0
 },
 
 rightShort:{
-label:"Right Short",
 made:0,
 attempts:0
 },
 
 leftMid:{
-label:"Left Mid",
 made:0,
 attempts:0
 },
 
 centerMid:{
-label:"Center Mid",
 made:0,
 attempts:0
 },
 
 rightMid:{
-label:"Right Mid",
 made:0,
 attempts:0
 },
 
 leftCorner3:{
-label:"Left Corner 3",
 made:0,
 attempts:0
 },
 
 rightCorner3:{
-label:"Right Corner 3",
 made:0,
 attempts:0
 },
 
 leftWing3:{
-label:"Left Wing 3",
 made:0,
 attempts:0
 },
 
 top3:{
-label:"Top 3",
 made:0,
 attempts:0
 },
 
 rightWing3:{
-label:"Right Wing 3",
 made:0,
 attempts:0
 }
@@ -8974,34 +8962,33 @@ x - 250,
 y - 65
 );
 
-let zone = null;
+let zone;
 
 /*
-Corner threes
+CORNER THREES
 */
 
 if (
-y <= 145 &&
-x <= 35
+x <= 35 &&
+y <= 145
 ) {
 
 zone =
 zones.leftCorner3;
 
 } else if (
-y <= 145 &&
-x >= 465
+x >= 465 &&
+y <= 145
 ) {
 
 zone =
 zones.rightCorner3;
 
 /*
-Above-the-break threes
+ABOVE-THE-BREAK THREES
 */
 
 } else if (
-y > 145 &&
 distance >= 230
 ) {
 
@@ -9023,7 +9010,7 @@ zones.top3;
 }
 
 /*
-At the rim
+RIM
 */
 
 } else if (
@@ -9034,7 +9021,7 @@ zone =
 zones.rim;
 
 /*
-Paint
+PAINT
 */
 
 } else if (
@@ -9047,7 +9034,7 @@ zone =
 zones.paint;
 
 /*
-Short range
+SHORT MIDRANGE
 */
 
 } else if (
@@ -9067,18 +9054,18 @@ zone =
 zones.rightShort;
 
 /*
-Midrange
+MIDRANGE
 */
 
 } else if (
-x < 190
+x < 170
 ) {
 
 zone =
 zones.leftMid;
 
 } else if (
-x > 310
+x > 330
 ) {
 
 zone =
@@ -9089,10 +9076,6 @@ zones.rightMid;
 zone =
 zones.centerMid;
 
-}
-
-if (!zone) {
-return;
 }
 
 zone.attempts += 1;
@@ -9106,38 +9089,22 @@ zone.made += 1;
 const zoneColor = zone => {
 
 if (!zone.attempts) {
-return "rgba(148,163,184,.18)";
+return "#f3f4f6";
 }
 
-const pct =
+const percentage =
 zone.made /
 zone.attempts;
 
-if (pct >= 0.60) {
-return "rgba(22,163,74,.32)";
+if (percentage >= .60) {
+return "#bbf7d0";
 }
 
-if (pct >= 0.45) {
-return "rgba(234,179,8,.32)";
+if (percentage >= .45) {
+return "#fde68a";
 }
 
-return "rgba(220,38,38,.28)";
-
-};
-
-const zoneText = zone => {
-
-if (!zone.attempts) {
-return "—";
-}
-
-return `
-${zone.made}/${zone.attempts}
-${(
-(zone.made / zone.attempts) *
-100
-).toFixed(1)}%
-`;
+return "#fecaca";
 
 };
 
@@ -9145,37 +9112,45 @@ const zoneLabel = (
 zone,
 x,
 y
-) => `
+) => {
+
+if (!zone.attempts) {
+return "";
+}
+
+const percentage =
+(
+(zone.made /
+zone.attempts) *
+100
+).toFixed(1);
+
+return `
 <text
 x="${x}"
 y="${y}"
 text-anchor="middle"
-font-size="17"
+font-size="16"
 font-weight="700"
 fill="#111827"
 >
+
 <tspan
 x="${x}"
-dy="0"
->
+dy="0">
 ${zone.made}/${zone.attempts}
 </tspan>
 
 <tspan
 x="${x}"
-dy="20"
->
-${
-zone.attempts
-? (
-(zone.made / zone.attempts) *
-100
-).toFixed(1) + "%"
-: "—"
-}
+dy="19">
+${percentage}%
 </tspan>
+
 </text>
 `;
+
+};
 
 return `
 
@@ -9199,140 +9174,200 @@ margin:10px auto 20px;
 "
 >
 
-<!-- LEFT CORNER 3 -->
-<rect
-x="10"
-y="10"
-width="25"
-height="135"
-fill="${zoneColor(zones.leftCorner3)}"
-/>
+<!--
+CLEAN NON-OVERLAPPING ZONES
+-->
 
-<!-- RIGHT CORNER 3 -->
-<rect
-x="465"
-y="10"
-width="25"
-height="135"
-fill="${zoneColor(zones.rightCorner3)}"
-/>
+<!-- LEFT CORNER THREE -->
 
-<!-- LEFT WING 3 -->
 <path
 d="
-M 10 145
-L 85 300
-L 150 460
-L 10 460
+M 10 10
+L 35 10
+L 35 145
+L 10 145
 Z
 "
-fill="${zoneColor(zones.leftWing3)}"
+fill="${zoneColor(
+zones.leftCorner3
+)}"
 />
 
-<!-- TOP 3 -->
-<path
-d="
-M 85 300
-L 415 300
-L 460 460
-L 40 460
-Z
-"
-fill="${zoneColor(zones.top3)}"
-/>
+<!-- RIGHT CORNER THREE -->
 
-<!-- RIGHT WING 3 -->
 <path
 d="
-M 490 145
-L 415 300
-L 350 460
-L 490 460
+M 465 10
+L 490 10
+L 490 145
+L 465 145
 Z
 "
-fill="${zoneColor(zones.rightWing3)}"
+fill="${zoneColor(
+zones.rightCorner3
+)}"
 />
 
 <!-- LEFT SHORT -->
+
 <path
 d="
 M 35 10
 L 170 10
 L 170 200
-L 80 200
+L 95 200
 L 35 145
 Z
 "
-fill="${zoneColor(zones.leftShort)}"
+fill="${zoneColor(
+zones.leftShort
+)}"
 />
 
 <!-- RIGHT SHORT -->
+
 <path
 d="
 M 330 10
 L 465 10
 L 465 145
-L 420 200
+L 405 200
 L 330 200
 Z
 "
-fill="${zoneColor(zones.rightShort)}"
+fill="${zoneColor(
+zones.rightShort
+)}"
+/>
+
+<!-- PAINT -->
+
+<path
+d="
+M 170 10
+L 330 10
+L 330 200
+L 170 200
+Z
+"
+fill="${zoneColor(
+zones.paint
+)}"
+/>
+
+<!-- RIM ZONE -->
+
+<path
+d="
+M 180 65
+A 70 70 0 1 0 320 65
+A 70 70 0 1 0 180 65
+Z
+"
+fill="${zoneColor(
+zones.rim
+)}"
 />
 
 <!-- LEFT MID -->
+
 <path
 d="
-M 80 200
+M 95 200
 L 170 200
-L 190 330
-L 85 300
+L 170 330
+L 70 300
 Z
 "
-fill="${zoneColor(zones.leftMid)}"
+fill="${zoneColor(
+zones.leftMid
+)}"
 />
 
 <!-- CENTER MID -->
+
 <path
 d="
 M 170 200
 L 330 200
-L 360 330
-L 140 330
+L 350 330
+L 150 330
 Z
 "
-fill="${zoneColor(zones.centerMid)}"
+fill="${zoneColor(
+zones.centerMid
+)}"
 />
 
 <!-- RIGHT MID -->
+
 <path
 d="
 M 330 200
-L 420 200
-L 415 300
-L 310 330
+L 405 200
+L 430 300
+L 330 330
 Z
 "
-fill="${zoneColor(zones.rightMid)}"
+fill="${zoneColor(
+zones.rightMid
+)}"
 />
 
-<!-- PAINT -->
-<rect
-x="170"
-y="10"
-width="160"
-height="190"
-fill="${zoneColor(zones.paint)}"
+<!-- LEFT WING THREE -->
+
+<path
+d="
+M 10 145
+L 35 145
+L 95 200
+L 70 300
+L 150 330
+L 120 460
+L 10 460
+Z
+"
+fill="${zoneColor(
+zones.leftWing3
+)}"
 />
 
-<!-- RIM AREA -->
-<circle
-cx="250"
-cy="65"
-r="70"
-fill="${zoneColor(zones.rim)}"
+<!-- TOP THREE -->
+
+<path
+d="
+M 150 330
+L 350 330
+L 380 460
+L 120 460
+Z
+"
+fill="${zoneColor(
+zones.top3
+)}"
 />
 
-<!-- COURT LINES -->
+<!-- RIGHT WING THREE -->
+
+<path
+d="
+M 465 145
+L 490 145
+L 490 460
+L 380 460
+L 350 330
+L 430 300
+L 405 200
+Z
+"
+fill="${zoneColor(
+zones.rightWing3
+)}"
+/>
+
+<!--
+COURT LINES
+-->
 
 <rect
 x="10"
@@ -9404,83 +9439,87 @@ d="M 190 460 A 60 60 0 0 1 310 460"
 class="courtLine"
 />
 
+<!--
+ZONE NUMBERS
+Only zones with attempts get labels.
+-->
+
 ${zoneLabel(
 zones.leftCorner3,
 48,
-95
+80
 )}
 
 ${zoneLabel(
 zones.rightCorner3,
 452,
-95
-)}
-
-${zoneLabel(
-zones.rim,
-250,
-82
-)}
-
-${zoneLabel(
-zones.paint,
-250,
-155
+80
 )}
 
 ${zoneLabel(
 zones.leftShort,
 105,
-125
+120
 )}
 
 ${zoneLabel(
 zones.rightShort,
 395,
-125
+120
+)}
+
+${zoneLabel(
+zones.rim,
+250,
+80
+)}
+
+${zoneLabel(
+zones.paint,
+250,
+165
 )}
 
 ${zoneLabel(
 zones.leftMid,
-135,
-255
+125,
+260
 )}
 
 ${zoneLabel(
 zones.centerMid,
 250,
-265
+275
 )}
 
 ${zoneLabel(
 zones.rightMid,
-365,
-255
+375,
+260
 )}
 
 ${zoneLabel(
 zones.leftWing3,
-85,
-385
+70,
+390
 )}
 
 ${zoneLabel(
 zones.top3,
 250,
-405
+400
 )}
 
 ${zoneLabel(
 zones.rightWing3,
-415,
-385
+430,
+390
 )}
 
 </svg>
 `;
 
 }
-
 function combinedShotCharts(game) {
 
 return `
