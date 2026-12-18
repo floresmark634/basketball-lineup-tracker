@@ -8868,10 +8868,10 @@ const splitY = 135;
 const cornerEdge = x => 147 + (35-x)*0.8;
 const wingEdge = y => 170 - (y-270)*0.4;
 const definitions = [
-['leftCorner3', 'M10 10 H35 V147 L10 167 Z', 42,78],
-['rightCorner3','M465 10 H490 V167 L465 147 Z',458,78],
+['leftCorner3', 'M10 10 H35 V147 L10 167 Z', 22.5,78],
+['rightCorner3','M465 10 H490 V167 L465 147 Z',477.5,78],
 ['leftWing3','M10 10 H274 L94 460 H10 Z',85,365],
-['top3','M238 100 H226 L406 460 H94 Z',250,395],
+['top3','M250 70 L406 460 H94 Z',250,395],
 ['rightWing3','M490 10 H226 L406 460 H490 Z',415,365],
 ['leftBaseline','M35 10 H170 V135 H35 Z',105,75],
 ['rightBaseline','M330 10 H465 V135 H330 Z',395,75],
@@ -8954,7 +8954,8 @@ const zoneLabel = (
 zone,
 x,
 y,
-size = 15
+size = 15,
+rotation = 0
 ) => {
 
 if (!zone.attempts) {
@@ -8971,20 +8972,20 @@ zone.attempts *
 
 return `
 
-<g>
+<g transform="rotate(${rotation} ${x} ${y})">
 
 <rect
 x="${x - 32}"
-y="${y - 21}"
+y="${y - (rotation ? 11 : 21)}"
 width="64"
-height="45"
+height="${rotation ? 22 : 45}"
 rx="5"
 fill="rgba(17,24,39,.68)"
 />
 
 <text
 x="${x}"
-y="${y - 3}"
+y="${y - (rotation ? 2 : 3)}"
 text-anchor="middle"
 font-size="${size}"
 font-weight="700"
@@ -9000,7 +9001,7 @@ ${zone.made}/${zone.attempts}
 
 <tspan
 x="${x}"
-dy="17"
+dy="${rotation ? 10 : 17}"
 >
 ${pct}%
 </tspan>
@@ -9103,7 +9104,7 @@ class="courtLine"
 />
 
 
-${definitions.map(([key,d,x,y]) => zoneLabel(zones[key],x,y,key.includes('Corner')?12:14)).join('')}
+${definitions.map(([key,d,x,y]) => zoneLabel(zones[key],x,y,key.includes('Corner')?9:14,key==='leftCorner3'?-90:key==='rightCorner3'?90:0)).join('')}
 </svg>`;
 }
 
