@@ -6974,7 +6974,7 @@ return;
 }
 
 area.innerHTML =
-completedShotChart({
+combinedShotCharts({
 shotAttempts:
 shotAttempts
 });
@@ -8856,6 +8856,665 @@ class="courtLine"
 ${markers}
 
 </svg>
+`;
+
+}
+
+function shotHotZoneChart(game) {
+
+const shots =
+Array.isArray(game.shotAttempts)
+? game.shotAttempts
+: [];
+
+if (!shots.length) {
+
+return `
+<p class="center smallText">
+No shot-location data available.
+</p>
+`;
+
+}
+
+const zones = {
+
+rim:{
+label:"Rim",
+made:0,
+attempts:0
+},
+
+paint:{
+label:"Paint",
+made:0,
+attempts:0
+},
+
+leftShort:{
+label:"Left Short",
+made:0,
+attempts:0
+},
+
+rightShort:{
+label:"Right Short",
+made:0,
+attempts:0
+},
+
+leftMid:{
+label:"Left Mid",
+made:0,
+attempts:0
+},
+
+centerMid:{
+label:"Center Mid",
+made:0,
+attempts:0
+},
+
+rightMid:{
+label:"Right Mid",
+made:0,
+attempts:0
+},
+
+leftCorner3:{
+label:"Left Corner 3",
+made:0,
+attempts:0
+},
+
+rightCorner3:{
+label:"Right Corner 3",
+made:0,
+attempts:0
+},
+
+leftWing3:{
+label:"Left Wing 3",
+made:0,
+attempts:0
+},
+
+top3:{
+label:"Top 3",
+made:0,
+attempts:0
+},
+
+rightWing3:{
+label:"Right Wing 3",
+made:0,
+attempts:0
+}
+
+};
+
+shots.forEach(shot => {
+
+const x =
+Number(shot.x);
+
+const y =
+Number(shot.y);
+
+if (
+!Number.isFinite(x) ||
+!Number.isFinite(y)
+) {
+return;
+}
+
+const distance =
+Math.hypot(
+x - 250,
+y - 65
+);
+
+let zone = null;
+
+/*
+Corner threes
+*/
+
+if (
+y <= 145 &&
+x <= 35
+) {
+
+zone =
+zones.leftCorner3;
+
+} else if (
+y <= 145 &&
+x >= 465
+) {
+
+zone =
+zones.rightCorner3;
+
+/*
+Above-the-break threes
+*/
+
+} else if (
+y > 145 &&
+distance >= 230
+) {
+
+if (x < 190) {
+
+zone =
+zones.leftWing3;
+
+} else if (x > 310) {
+
+zone =
+zones.rightWing3;
+
+} else {
+
+zone =
+zones.top3;
+
+}
+
+/*
+At the rim
+*/
+
+} else if (
+distance <= 70
+) {
+
+zone =
+zones.rim;
+
+/*
+Paint
+*/
+
+} else if (
+x >= 170 &&
+x <= 330 &&
+y <= 200
+) {
+
+zone =
+zones.paint;
+
+/*
+Short range
+*/
+
+} else if (
+y <= 200 &&
+x < 170
+) {
+
+zone =
+zones.leftShort;
+
+} else if (
+y <= 200 &&
+x > 330
+) {
+
+zone =
+zones.rightShort;
+
+/*
+Midrange
+*/
+
+} else if (
+x < 190
+) {
+
+zone =
+zones.leftMid;
+
+} else if (
+x > 310
+) {
+
+zone =
+zones.rightMid;
+
+} else {
+
+zone =
+zones.centerMid;
+
+}
+
+if (!zone) {
+return;
+}
+
+zone.attempts += 1;
+
+if (shot.made) {
+zone.made += 1;
+}
+
+});
+
+const zoneColor = zone => {
+
+if (!zone.attempts) {
+return "rgba(148,163,184,.18)";
+}
+
+const pct =
+zone.made /
+zone.attempts;
+
+if (pct >= 0.60) {
+return "rgba(22,163,74,.32)";
+}
+
+if (pct >= 0.45) {
+return "rgba(234,179,8,.32)";
+}
+
+return "rgba(220,38,38,.28)";
+
+};
+
+const zoneText = zone => {
+
+if (!zone.attempts) {
+return "—";
+}
+
+return `
+${zone.made}/${zone.attempts}
+${(
+(zone.made / zone.attempts) *
+100
+).toFixed(1)}%
+`;
+
+};
+
+const zoneLabel = (
+zone,
+x,
+y
+) => `
+<text
+x="${x}"
+y="${y}"
+text-anchor="middle"
+font-size="17"
+font-weight="700"
+fill="#111827"
+>
+<tspan
+x="${x}"
+dy="0"
+>
+${zone.made}/${zone.attempts}
+</tspan>
+
+<tspan
+x="${x}"
+dy="20"
+>
+${
+zone.attempts
+? (
+(zone.made / zone.attempts) *
+100
+).toFixed(1) + "%"
+: "—"
+}
+</tspan>
+</text>
+`;
+
+return `
+
+<div class="center smallText">
+Green = Hot
+&nbsp; • &nbsp;
+Yellow = Average
+&nbsp; • &nbsp;
+Red = Cold
+</div>
+
+<svg
+class="completedShotCourt"
+viewBox="0 0 500 470"
+preserveAspectRatio="xMidYMid meet"
+style="
+display:block;
+width:100%;
+max-width:500px;
+margin:10px auto 20px;
+"
+>
+
+<!-- LEFT CORNER 3 -->
+<rect
+x="10"
+y="10"
+width="25"
+height="135"
+fill="${zoneColor(zones.leftCorner3)}"
+/>
+
+<!-- RIGHT CORNER 3 -->
+<rect
+x="465"
+y="10"
+width="25"
+height="135"
+fill="${zoneColor(zones.rightCorner3)}"
+/>
+
+<!-- LEFT WING 3 -->
+<path
+d="
+M 10 145
+L 85 300
+L 150 460
+L 10 460
+Z
+"
+fill="${zoneColor(zones.leftWing3)}"
+/>
+
+<!-- TOP 3 -->
+<path
+d="
+M 85 300
+L 415 300
+L 460 460
+L 40 460
+Z
+"
+fill="${zoneColor(zones.top3)}"
+/>
+
+<!-- RIGHT WING 3 -->
+<path
+d="
+M 490 145
+L 415 300
+L 350 460
+L 490 460
+Z
+"
+fill="${zoneColor(zones.rightWing3)}"
+/>
+
+<!-- LEFT SHORT -->
+<path
+d="
+M 35 10
+L 170 10
+L 170 200
+L 80 200
+L 35 145
+Z
+"
+fill="${zoneColor(zones.leftShort)}"
+/>
+
+<!-- RIGHT SHORT -->
+<path
+d="
+M 330 10
+L 465 10
+L 465 145
+L 420 200
+L 330 200
+Z
+"
+fill="${zoneColor(zones.rightShort)}"
+/>
+
+<!-- LEFT MID -->
+<path
+d="
+M 80 200
+L 170 200
+L 190 330
+L 85 300
+Z
+"
+fill="${zoneColor(zones.leftMid)}"
+/>
+
+<!-- CENTER MID -->
+<path
+d="
+M 170 200
+L 330 200
+L 360 330
+L 140 330
+Z
+"
+fill="${zoneColor(zones.centerMid)}"
+/>
+
+<!-- RIGHT MID -->
+<path
+d="
+M 330 200
+L 420 200
+L 415 300
+L 310 330
+Z
+"
+fill="${zoneColor(zones.rightMid)}"
+/>
+
+<!-- PAINT -->
+<rect
+x="170"
+y="10"
+width="160"
+height="190"
+fill="${zoneColor(zones.paint)}"
+/>
+
+<!-- RIM AREA -->
+<circle
+cx="250"
+cy="65"
+r="70"
+fill="${zoneColor(zones.rim)}"
+/>
+
+<!-- COURT LINES -->
+
+<rect
+x="10"
+y="10"
+width="480"
+height="450"
+rx="4"
+class="courtLine"
+/>
+
+<rect
+x="170"
+y="10"
+width="160"
+height="190"
+class="courtLine"
+/>
+
+<circle
+cx="250"
+cy="200"
+r="60"
+class="courtLine"
+/>
+
+<line
+x1="220"
+y1="45"
+x2="280"
+y2="45"
+class="courtLine"
+/>
+
+<circle
+cx="250"
+cy="65"
+r="10"
+class="courtLine"
+/>
+
+<path
+d="M 210 65 A 40 40 0 0 0 290 65"
+class="courtLine"
+/>
+
+<line
+x1="35"
+y1="10"
+x2="35"
+y2="145"
+class="courtLine"
+/>
+
+<line
+x1="465"
+y1="10"
+x2="465"
+y2="145"
+class="courtLine"
+/>
+
+<path
+d="M 35 145 A 238 238 0 0 0 465 145"
+class="courtLine"
+/>
+
+<path
+d="M 190 460 A 60 60 0 0 1 310 460"
+class="courtLine"
+/>
+
+${zoneLabel(
+zones.leftCorner3,
+48,
+95
+)}
+
+${zoneLabel(
+zones.rightCorner3,
+452,
+95
+)}
+
+${zoneLabel(
+zones.rim,
+250,
+82
+)}
+
+${zoneLabel(
+zones.paint,
+250,
+155
+)}
+
+${zoneLabel(
+zones.leftShort,
+105,
+125
+)}
+
+${zoneLabel(
+zones.rightShort,
+395,
+125
+)}
+
+${zoneLabel(
+zones.leftMid,
+135,
+255
+)}
+
+${zoneLabel(
+zones.centerMid,
+250,
+265
+)}
+
+${zoneLabel(
+zones.rightMid,
+365,
+255
+)}
+
+${zoneLabel(
+zones.leftWing3,
+85,
+385
+)}
+
+${zoneLabel(
+zones.top3,
+250,
+405
+)}
+
+${zoneLabel(
+zones.rightWing3,
+415,
+385
+)}
+
+</svg>
+`;
+
+}
+
+function combinedShotCharts(game) {
+
+return `
+<div
+style="
+display:grid;
+grid-template-columns:
+repeat(auto-fit,minmax(320px,1fr));
+gap:20px;
+align-items:start;
+"
+>
+
+<div>
+
+<h3 class="center">
+Shot Locations
+</h3>
+
+${completedShotChart(game)}
+
+</div>
+
+<div>
+
+<h3 class="center">
+Hot Zones
+</h3>
+
+${shotHotZoneChart(game)}
+
+</div>
+
+</div>
 `;
 
 }
