@@ -8949,7 +8949,83 @@ attempts:0
 }
 
 };
+function pointInPolygon(x, y, points) {
+let inside = false;
 
+for (
+let i = 0, j = points.length - 1;
+i < points.length;
+j = i++
+) {
+
+const xi = points[i][0];
+const yi = points[i][1];
+const xj = points[j][0];
+const yj = points[j][1];
+
+const intersect =
+((yi > y) !== (yj > y)) &&
+(
+x <
+((xj - xi) * (y - yi)) / (yj - yi) + xi
+);
+
+if (intersect) {
+inside = !inside;
+}
+}
+
+return inside;
+}
+
+const zoneShapes = {
+
+leftShort: [
+[35,10],
+[170,10],
+[170,200],
+[80,200],
+[35,145]
+],
+
+rightShort: [
+[330,10],
+[465,10],
+[465,145],
+[420,200],
+[330,200]
+],
+
+leftMid: [
+[35,145],
+[80,200],
+[170,200],
+[140,300],
+[95,460],
+[10,460],
+[10,145]
+],
+
+centerMid: [
+[170,200],
+[330,200],
+[360,330],
+[315,460],
+[185,460],
+[140,330]
+],
+
+rightMid: [
+[330,200],
+[420,200],
+[465,145],
+[490,145],
+[490,460],
+[405,460],
+[360,300]
+]
+
+};
 
 /*
 Assign every saved shot to ONE zone.
@@ -9057,10 +9133,21 @@ zones.rim;
 
 
 /*
-PAINT / LANE
+At the rim
 */
 
-else if (
+} else if (
+distance <= 70
+) {
+
+zone =
+zones.rim;
+
+/*
+Paint
+*/
+
+} else if (
 x >= 170 &&
 x <= 330 &&
 y <= 200
@@ -9069,105 +9156,44 @@ y <= 200
 zone =
 zones.paint;
 
-}
-
-
 /*
-MIDRANGE
+Short / mid zones synced to the drawn shapes
 */
 
-else {
-
-const angle =
-Math.atan2(
-dy,
-dx
-) * 180 / Math.PI;
-
-
-/*
-Left baseline
-*/
-
-if (
-angle < -135 ||
-angle > 135
+} else if (
+pointInPolygon(x, y, zoneShapes.leftShort)
 ) {
 
 zone =
-x < 250
-? zones.leftBaseline
-: zones.rightBaseline;
+zones.leftShort;
 
-}
-
-
-/*
-Left side
-*/
-
-else if (
-x < 175
+} else if (
+pointInPolygon(x, y, zoneShapes.rightShort)
 ) {
 
 zone =
-zones.leftBaseline;
+zones.rightShort;
 
-}
-
-
-/*
-Right side
-*/
-
-else if (
-x > 325
-) {
-
-zone =
-zones.rightBaseline;
-
-}
-
-
-/*
-Left mid
-*/
-
-else if (
-x < 225
+} else if (
+pointInPolygon(x, y, zoneShapes.leftMid)
 ) {
 
 zone =
 zones.leftMid;
 
-}
-
-
-/*
-Right mid
-*/
-
-else if (
-x > 275
+} else if (
+pointInPolygon(x, y, zoneShapes.centerMid)
 ) {
-
-zone =
-zones.rightMid;
-
-}
-
-
-/*
-Center mid
-*/
-
-else {
 
 zone =
 zones.centerMid;
 
-}
+} else if (
+pointInPolygon(x, y, zoneShapes.rightMid)
+) {
+
+zone =
+zones.rightMid;
 
 }
 
