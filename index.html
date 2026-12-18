@@ -9133,21 +9133,10 @@ zones.rim;
 
 
 /*
-At the rim
+PAINT
 */
 
-} else if (
-distance <= 70
-) {
-
-zone =
-zones.rim;
-
-/*
-Paint
-*/
-
-} else if (
+else if (
 x >= 170 &&
 x <= 330 &&
 y <= 200
@@ -9156,40 +9145,71 @@ y <= 200
 zone =
 zones.paint;
 
+}
+
+
 /*
-Short / mid zones synced to the drawn shapes
+BASELINE / MIDRANGE ZONES
 */
 
-} else if (
-pointInPolygon(x, y, zoneShapes.leftShort)
+else if (
+pointInPolygon(
+x,
+y,
+zoneShapes.leftShort
+)
 ) {
 
 zone =
-zones.leftShort;
+zones.leftBaseline;
 
-} else if (
-pointInPolygon(x, y, zoneShapes.rightShort)
+}
+
+else if (
+pointInPolygon(
+x,
+y,
+zoneShapes.rightShort
+)
 ) {
 
 zone =
-zones.rightShort;
+zones.rightBaseline;
 
-} else if (
-pointInPolygon(x, y, zoneShapes.leftMid)
+}
+
+else if (
+pointInPolygon(
+x,
+y,
+zoneShapes.leftMid
+)
 ) {
 
 zone =
 zones.leftMid;
 
-} else if (
-pointInPolygon(x, y, zoneShapes.centerMid)
+}
+
+else if (
+pointInPolygon(
+x,
+y,
+zoneShapes.centerMid
+)
 ) {
 
 zone =
 zones.centerMid;
 
-} else if (
-pointInPolygon(x, y, zoneShapes.rightMid)
+}
+
+else if (
+pointInPolygon(
+x,
+y,
+zoneShapes.rightMid
+)
 ) {
 
 zone =
