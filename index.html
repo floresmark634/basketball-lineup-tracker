@@ -9517,19 +9517,12 @@ MIDRANGE ZONES
 
 
 <!-- LEFT BASELINE MID -->
-
 <path
 d="
-M 35 10
-L 170 10
-L 170 155
-
-A 125 125
-0 0 1
-115 180
-
-L 35 145
-
+M 35.1 147
+A 230 230 0 0 0 102.2 241.2
+L 205 118.6
+A 70 70 0 0 1 184.6 90
 Z
 "
 fill="${zoneColor(
@@ -9537,23 +9530,13 @@ zones.leftBaseline
 )}"
 />
 
-
 <!-- LEFT MID -->
-
 <path
 d="
-M 115 180
-
-A 125 125
-0 0 0
-170 270
-
-L 205 215
-
-A 70 70
-0 0 1
-170 155
-
+M 102.2 241.2
+A 230 230 0 0 0 190.5 287.2
+L 231.9 132.6
+A 70 70 0 0 1 205 118.6
 Z
 "
 fill="${zoneColor(
@@ -9561,23 +9544,13 @@ zones.leftMid
 )}"
 />
 
-
 <!-- CENTER MID -->
-
 <path
 d="
-M 170 270
-
-A 125 125
-0 0 0
-330 270
-
-L 295 215
-
-A 70 70
-0 0 1
-205 215
-
+M 190.5 287.2
+A 230 230 0 0 0 309.5 287.2
+L 268.1 132.6
+A 70 70 0 0 1 231.9 132.6
 Z
 "
 fill="${zoneColor(
@@ -9585,23 +9558,13 @@ zones.centerMid
 )}"
 />
 
-
 <!-- RIGHT MID -->
-
 <path
 d="
-M 330 270
-
-A 125 125
-0 0 0
-385 180
-
-L 330 155
-
-A 70 70
-0 0 1
-295 215
-
+M 309.5 287.2
+A 230 230 0 0 0 397.8 241.2
+L 295 118.6
+A 70 70 0 0 1 268.1 132.6
 Z
 "
 fill="${zoneColor(
@@ -9609,29 +9572,19 @@ zones.rightMid
 )}"
 />
 
-
 <!-- RIGHT BASELINE MID -->
-
 <path
 d="
-M 330 10
-L 465 10
-L 465 145
-L 385 180
-
-A 125 125
-0 0 1
-330 155
-
+M 397.8 241.2
+A 230 230 0 0 0 464.9 147
+L 315.4 90
+A 70 70 0 0 1 295 118.6
 Z
 "
 fill="${zoneColor(
 zones.rightBaseline
 )}"
 />
-
-
-
 <!-- =====================
 PAINT
 ===================== -->
@@ -9781,40 +9734,11 @@ zones.rightCorner3,
 )}
 
 
-${zoneLabel(
-zones.leftBaseline,
-100,
-112
-)}
-
-
-${zoneLabel(
-zones.leftMid,
-145,
-225
-)}
-
-
-${zoneLabel(
-zones.centerMid,
-250,
-270
-)}
-
-
-${zoneLabel(
-zones.rightMid,
-355,
-225
-)}
-
-
-${zoneLabel(
-zones.rightBaseline,
-400,
-112
-)}
-
+${zoneLabel(zones.leftBaseline, 125, 165)}
+${zoneLabel(zones.leftMid, 180, 205)}
+${zoneLabel(zones.centerMid, 250, 220)}
+${zoneLabel(zones.rightMid, 320, 205)}
+${zoneLabel(zones.rightBaseline, 375, 165)}
 
 ${zoneLabel(
 zones.rim,
