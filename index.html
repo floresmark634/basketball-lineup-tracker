@@ -10741,6 +10741,20 @@ Totals
 
 </div>
 
+${
+view === "shooting"
+? `
+<div class="card">
+
+<h2>Team Shot Charts</h2>
+
+<div id="teamSeasonShotCharts"></div>
+
+</div>
+`
+: ""
+}
+
 <div class="card">
 
 <h2>${lineupTitle}</h2>
@@ -10755,11 +10769,37 @@ totals,
 gamesToUse
 );
 
+if (view === "shooting") {
+
+const teamSeasonShots =
+gamesToUse.flatMap(
+game =>
+Array.isArray(game.shotAttempts)
+? game.shotAttempts
+: []
+);
+
+const chartArea =
+document.getElementById(
+"teamSeasonShotCharts"
+);
+
+if (chartArea) {
+
+chartArea.innerHTML =
+combinedShotCharts({
+shotAttempts:
+teamSeasonShots
+});
+
+}
+
+}
+
 renderSeasonLineupTable(
 seasonLineups,
 showAll
 );
-}
 function showConferenceStats(
 view="perGame",
 showAll=false
