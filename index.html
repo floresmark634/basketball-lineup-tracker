@@ -1678,7 +1678,12 @@ onclick="cloudSignIn()"
 >
 Sign In
 </button>
-
+<button
+type="button"
+onclick="cloudForgotPassword()">
+Forgot Password?
+</button>
+  
 <button onclick="cloudSignUp()">
 Create Account
 </button>
@@ -2778,6 +2783,160 @@ passkey: true
 }
 }
 );
+
+let cloudPasswordRecovery = false;
+
+supabaseClient.auth.onAuthStateChange(
+(event, session) => {
+
+if (event === "PASSWORD_RECOVERY") {
+
+cloudPasswordRecovery = true;
+
+setTimeout(() => {
+showPasswordReset();
+}, 0);
+
+}
+
+}
+);
+
+function showPasswordReset() {
+
+if (
+document.getElementById("passwordResetDialog")
+) {
+return;
+}
+
+const dialog =
+document.createElement("dialog");
+
+dialog.id = "passwordResetDialog";
+
+dialog.style.cssText =
+"width:90%;max-width:400px;border:0;border-radius:12px;padding:24px;";
+
+dialog.innerHTML = `
+
+<h2>Reset Password</h2>
+
+<p>Enter your new password below.</p>
+
+<form id="passwordResetForm">
+
+<input
+id="newCloudPassword"
+type="password"
+placeholder="New Password"
+autocomplete="new-password"
+minlength="6"
+required
+>
+
+<input
+id="confirmCloudPassword"
+type="password"
+placeholder="Confirm Password"
+autocomplete="new-password"
+minlength="6"
+required
+>
+
+<button type="submit" class="primary">
+Save New Password
+</button>
+
+<p id="passwordResetMessage"></p>
+
+</form>
+
+`;
+
+document.body.appendChild(dialog);
+
+dialog.addEventListener(
+"cancel",
+event => event.preventDefault()
+);
+
+document
+.getElementById("passwordResetForm")
+.addEventListener("submit", async event => {
+
+event.preventDefault();
+
+const password =
+document.getElementById(
+"newCloudPassword"
+).value;
+
+const confirm =
+document.getElementById(
+"confirmCloudPassword"
+).value;
+
+const message =
+document.getElementById(
+"passwordResetMessage"
+);
+
+if (password !== confirm) {
+
+message.textContent =
+"Passwords do not match.";
+
+return;
+
+}
+
+message.textContent =
+"Updating password...";
+
+const { error } =
+await supabaseClient.auth.updateUser({
+password: password
+});
+
+if (error) {
+
+message.textContent =
+error.message;
+
+return;
+
+}
+
+const { error: signOutError } =
+await supabaseClient.auth.signOut({
+scope: "local"
+});
+
+if (signOutError) {
+
+message.textContent =
+"Password updated. Please sign out and sign back in.";
+
+return;
+
+}
+
+alert(
+"Password updated successfully! Sign in with your new password."
+);
+
+window.location.replace(
+window.location.origin +
+window.location.pathname
+);
+
+});
+
+dialog.showModal();
+
+}  
+  
 async function cloudSignIn() {
 
 const email =
@@ -2842,6 +3001,56 @@ document
 renderHome();
 
 }
+
+async function cloudForgotPassword() {
+
+const email =
+document
+.getElementById("cloudEmail")
+.value
+.trim();
+
+const message =
+document.getElementById(
+"cloudLoginMessage"
+);
+
+if (!email) {
+
+message.textContent =
+"Enter your email address first.";
+
+return;
+
+}
+
+message.textContent =
+"Sending password reset email...";
+
+const { error } =
+await supabaseClient.auth.resetPasswordForEmail(
+email,
+{
+redirectTo:
+window.location.origin +
+window.location.pathname
+}
+);
+
+if (error) {
+
+message.textContent =
+error.message;
+
+return;
+
+}
+
+message.textContent =
+"If an account exists, check your email for a password reset link.";
+
+}
+  
 async function cloudPasskeySignIn() {
 
 const message =
