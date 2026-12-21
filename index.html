@@ -9551,9 +9551,9 @@ ${escapeHtml(
 
 ${completedPeriodRows(game)}
 
-<h3>Shot Chart</h3>
+<h3>Shot Charts</h3>
 
-${completedShotChart(game)}
+${combinedShotCharts(game)}
 
 <h3>Box Score</h3>
 
@@ -12493,7 +12493,7 @@ document.getElementById(
 if (playerShotChartArea) {
 
 playerShotChartArea.innerHTML =
-completedShotChart({
+combinedShotCharts({
 shotAttempts:
 playerSeasonShots
 });
