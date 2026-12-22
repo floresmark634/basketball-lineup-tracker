@@ -3662,13 +3662,19 @@ async function saveTeamsToCloud() {
     const localTeams =
       JSON.parse(localSnapshot);
 
+    const localDeletedRecords =
+  getDeletedRecords();
+
+const deletionSnapshot =
+  JSON.stringify(localDeletedRecords);
+
     const {
       data: cloudData,
       error: loadError
     } =
       await supabaseClient
         .from("cmt_user_data")
-        .select("teams, updated_at")
+        .select("teams, updated_at, deleted_records")
         .eq("user_id", user.id)
         .maybeSingle();
 
@@ -3720,8 +3726,17 @@ async function saveTeamsToCloud() {
 
     });
 
-    const mergedTeams =
-      Array.from(teamMap.values());
+    const mergedDeletedRecords =
+  mergeDeletedRecords(
+    localDeletedRecords,
+    cloudData?.deleted_records
+  );
+
+const mergedTeams =
+  applyDeletedRecords(
+    Array.from(teamMap.values()),
+    mergedDeletedRecords
+  );
 
     if (
       localStorage.getItem(
@@ -3729,12 +3744,15 @@ async function saveTeamsToCloud() {
       ) !== accountId
     ) return;
 
-    const payload = {
+   const payload = {
 
-      teams: mergedTeams,
-      updated_at: new Date().toISOString()
+  teams: mergedTeams,
 
-    };
+  deleted_records: mergedDeletedRecords,
+
+  updated_at: new Date().toISOString()
+
+};
 
     let result;
 
@@ -3784,7 +3802,8 @@ async function saveTeamsToCloud() {
       localStorage.getItem(
         "cmtLastSignedInUserId"
       ) === accountId &&
-      JSON.stringify(teams) === localSnapshot
+      JSON.stringify(teams) === localSnapshot &&
+JSON.stringify(getDeletedRecords()) === deletionSnapshot
     ) {
 
       teams = mergedTeams;
@@ -3793,7 +3812,10 @@ async function saveTeamsToCloud() {
         TEAMS_KEY,
         JSON.stringify(teams)
       );
-
+localStorage.setItem(
+  "cmtDeletedRecords_" + accountId,
+  JSON.stringify(mergedDeletedRecords)
+);
       localStorage.removeItem(pendingKey);
 
       console.log(
