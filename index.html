@@ -10369,6 +10369,43 @@ alert(
 return;
 }
 
+try {
+
+  const deletedRecords =
+    getDeletedRecords();
+
+  const deletedTeamKey =
+    String(team.id);
+
+  if (
+    !deletedRecords.teams.includes(
+      deletedTeamKey
+    )
+  ) {
+
+    deletedRecords.teams.push(
+      deletedTeamKey
+    );
+
+  }
+
+  saveDeletedRecords(deletedRecords);
+
+} catch (error) {
+
+  console.error(
+    "Team deletion tracking failed:",
+    error
+  );
+
+  alert(
+    "Unable to safely delete this team. Please try again."
+  );
+
+  return;
+
+}
+
 teams =
 teams.filter(
 otherTeam =>
