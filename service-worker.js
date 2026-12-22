@@ -1,112 +1,130 @@
-const CACHE_NAME = "cmt-basketball-v4";
+
+const CACHE_NAME = 'cmt-basketball-v5';
+
 const APP_FILES = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./app-icon.png",
-  "./apple-touch-icon.png"
+  './index.html',
+  './manifest.json',
+  './app-icon.png',
+  './apple-touch-icon.png',
+  './cmt-logo.png.png'
 ];
 
-self.addEventListener("install", event => {
+const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
 
-self.skipWaiting();
+const appURL = new URL(
+  './index.html',
+  self.registration.scope
+).href;
 
-event.waitUntil(
-caches.open(CACHE_NAME)
-.then(cache =>
-cache.addAll(APP_FILES)
-)
-);
+// INSTALL
+self.addEventListener('install', event => {
 
-});
+  event.waitUntil((async () => {
 
-self.addEventListener("activate", event => {
+    const cache = await caches.open(CACHE_NAME);
 
-event.waitUntil(
+    await cache.addAll([
+      new Request(appURL, {cache:'reload'}),
+      new Request(SDK, {cache:'reload'})
+    ]);
 
-caches.keys()
-.then(cacheNames =>
+    await Promise.allSettled(
+      APP_FILES.slice(1).map(path =>
+        cache.add(
+          new Request(
+            new URL(path, self.registration.scope),
+            {cache:'reload'}
+          )
+        )
+      )
+    );
 
-Promise.all(
+    await self.skipWaiting();
 
-cacheNames
-.filter(name =>
-name !== CACHE_NAME
-)
-.map(name =>
-caches.delete(name)
-)
-
-)
-
-)
-.then(() =>
-self.clients.claim()
-)
-
-);
+  })());
 
 });
 
-self.addEventListener("fetch", event => {
+// ACTIVATE
+self.addEventListener('activate', event => {
 
-if (event.request.mode === "navigate") {
+  event.waitUntil((async () => {
 
-event.respondWith(
+    for (const name of await caches.keys()) {
 
-fetch(event.request)
-.catch(() =>
-caches.open(CACHE_NAME)
-.then(cache =>
-cache.match("./index.html")
-)
-)
+      if (
+        name.startsWith('cmt-basketball-') &&
+        name !== CACHE_NAME
+      ) {
+        await caches.delete(name);
+      }
 
-);
+    }
 
-return;
-}
+    await self.clients.claim();
 
-event.respondWith(
+  })());
 
-caches.open(CACHE_NAME)
-.then(async cache => {
+});
 
-const cachedResponse =
-await cache.match(event.request);
+// FETCH
+self.addEventListener('fetch', event => {
 
-if (cachedResponse) {
-return cachedResponse;
-}
+  const request = event.request;
 
-try {
+  if (request.method !== 'GET') return;
 
-const networkResponse =
-await fetch(event.request);
+  const url = new URL(request.url);
 
-if (
-event.request.method === "GET" &&
-networkResponse &&
-networkResponse.status === 200
-) {
+  const root = new URL(self.registration.scope);
 
-cache.put(
-event.request,
-networkResponse.clone()
-);
+  const isAppPage =
+    request.mode === 'navigate' &&
+    (
+      url.pathname === root.pathname ||
+      url.pathname === new URL(appURL).pathname
+    ) &&
+    url.origin === root.origin;
 
-}
+  const isAsset =
+    request.url === SDK ||
+    APP_FILES.slice(1).some(path =>
+      request.url === new URL(path, root).href
+    );
 
-return networkResponse;
+  // Do not cache cloud database requests.
+  if (!isAppPage && !isAsset) return;
 
-} catch (error) {
+  event.respondWith((async () => {
 
-return cachedResponse;
+    const cache = await caches.open(CACHE_NAME);
 
-}
+    const key = isAppPage ? appURL : request;
 
-})
+    try {
 
-);
+      const response = await fetch(
+        request,
+        {cache:'no-cache'}
+      );
+
+      if (response.ok) {
+
+        await cache.put(key, response.clone());
+
+        return response;
+
+      }
+
+      return (await cache.match(key)) || response;
+
+    } catch (error) {
+
+      return (await cache.match(key)) ||
+        Response.error();
+
+    }
+
+  })());
 
 });
