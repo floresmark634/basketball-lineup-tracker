@@ -3574,40 +3574,226 @@ function persistTeams() {
 /* =========================
 TEAM APPEARANCE ENGINE
 ========================= */
+
+let cmtCloudSaveRunning = false;
+let cmtCloudSaveAgain = false;
+
 async function saveTeamsToCloud() {
 
-const {
-data: { user },
-error: userError
-} =
-await supabaseClient.auth.getUser();
+  if (!navigator.onLine) return;
 
-if (userError || !user) {
-return;
+  if (cmtCloudSaveRunning) {
+
+    cmtCloudSaveAgain = true;
+    return;
+
+  }
+
+  cmtCloudSaveRunning = true;
+
+  try {
+
+    const accountId =
+      localStorage.getItem(
+        "cmtLastSignedInUserId"
+      );
+
+    if (!accountId) return;
+
+    const pendingKey =
+      "cmtPendingSync_" + accountId;
+
+    const {
+      data: { user },
+      error: userError
+    } =
+      await supabaseClient.auth.getUser();
+
+    if (userError || !user) return;
+
+    if (String(user.id) !== accountId) {
+
+      console.error(
+        "Cloud sync blocked: account mismatch."
+      );
+
+      return;
+
+    }
+
+    const localSnapshot =
+      JSON.stringify(teams);
+
+    const localTeams =
+      JSON.parse(localSnapshot);
+
+    const {
+      data: cloudData,
+      error: loadError
+    } =
+      await supabaseClient
+        .from("cmt_user_data")
+        .select("teams, updated_at")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (loadError) throw loadError;
+
+    const teamMap = new Map();
+
+    (cloudData?.teams || []).forEach(team => {
+
+      teamMap.set(String(team.id), team);
+
+    });
+
+    localTeams.forEach(localTeam => {
+
+      const key = String(localTeam.id);
+
+      const cloudTeam = teamMap.get(key);
+
+      if (!cloudTeam) {
+
+        teamMap.set(key, localTeam);
+        return;
+
+      }
+
+      const gameMap = new Map();
+
+      (cloudTeam.games || []).forEach(game => {
+
+        gameMap.set(String(game.id), game);
+
+      });
+
+      (localTeam.games || []).forEach(game => {
+
+        gameMap.set(String(game.id), game);
+
+      });
+
+      teamMap.set(key, {
+
+        ...cloudTeam,
+        ...localTeam,
+
+        games: Array.from(gameMap.values())
+
+      });
+
+    });
+
+    const mergedTeams =
+      Array.from(teamMap.values());
+
+    if (
+      localStorage.getItem(
+        "cmtLastSignedInUserId"
+      ) !== accountId
+    ) return;
+
+    const payload = {
+
+      teams: mergedTeams,
+      updated_at: new Date().toISOString()
+
+    };
+
+    let result;
+
+    if (cloudData) {
+
+      let query =
+        supabaseClient
+          .from("cmt_user_data")
+          .update(payload)
+          .eq("user_id", user.id);
+
+      query = cloudData.updated_at == null
+        ? query.is("updated_at", null)
+        : query.eq(
+            "updated_at",
+            cloudData.updated_at
+          );
+
+      result = await query.select("user_id");
+
+    } else {
+
+      result =
+        await supabaseClient
+          .from("cmt_user_data")
+          .insert({
+
+            user_id: user.id,
+            ...payload
+
+          })
+          .select("user_id");
+
+    }
+
+    if (result.error) throw result.error;
+
+    if (!result.data?.length) {
+
+      throw new Error(
+        "Cloud data changed. Sync retry required."
+      );
+
+    }
+
+    if (
+      localStorage.getItem(
+        "cmtLastSignedInUserId"
+      ) === accountId &&
+      JSON.stringify(teams) === localSnapshot
+    ) {
+
+      teams = mergedTeams;
+
+      localStorage.setItem(
+        TEAMS_KEY,
+        JSON.stringify(teams)
+      );
+
+      localStorage.removeItem(pendingKey);
+
+      console.log(
+        "Cloud synchronization successful."
+      );
+
+    } else {
+
+      cmtCloudSaveAgain = true;
+
+    }
+
+  } catch (error) {
+
+    console.error(
+      "Cloud synchronization failed:",
+      error
+    );
+
+  } finally {
+
+    cmtCloudSaveRunning = false;
+
+    if (cmtCloudSaveAgain) {
+
+      cmtCloudSaveAgain = false;
+
+      saveTeamsToCloud();
+
+    }
+
+  }
+
 }
 
-const {
-error
-} =
-await supabaseClient
-.from("cmt_user_data")
-.update({
-teams: teams,
-updated_at:
-new Date().toISOString()
-})
-.eq("user_id", user.id);
-
-if (error) {
-
-console.error(
-"Cloud team save failed:",
-error
-);
-
-}
-
-}
 const TEAM_THEMES = {
 cmt: {
 primary: "#f97316",
