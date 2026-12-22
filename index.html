@@ -3248,7 +3248,7 @@ async function syncTeamsAfterLogin(userId) {
     } =
       await supabaseClient
         .from("cmt_user_data")
-        .select("teams")
+        .select("teams, deleted_records")
         .eq("user_id", userId)
         .maybeSingle();
 
@@ -3291,25 +3291,42 @@ async function syncTeamsAfterLogin(userId) {
       accountId
     );
 
-    const hasPendingChanges =
-      localStorage.getItem(
-        pendingKey
-      ) === "true";
+    
+const mergedDeletedRecords =
+  mergeDeletedRecords(
+    getDeletedRecords(),
+    data?.deleted_records
+  );
+
+localStorage.setItem(
+  "cmtDeletedRecords_" + accountId,
+  JSON.stringify(mergedDeletedRecords)
+);
 
     if (sameUser && hasPendingChanges) {
 
-      teams = localTeams;
+      teams = applyDeletedRecords(
+  localTeams,
+  mergedDeletedRecords
+);
 
       await saveTeamsToCloud();
 
     } else {
 
-      teams =
-        Array.isArray(data?.teams)
-          ? data.teams
-          : sameUser
-            ? localTeams
-            : [];
+     
+teams = applyDeletedRecords(
+
+  Array.isArray(data?.teams)
+    ? data.teams
+    : sameUser
+      ? localTeams
+      : [],
+
+  mergedDeletedRecords
+
+);
+
 
       localStorage.setItem(
         TEAMS_KEY,
