@@ -12899,6 +12899,81 @@ error
 });
 
 }
+
+
+async function retryPendingCloudSync() {
+
+  if (!navigator.onLine) return;
+
+  const accountId =
+    localStorage.getItem(
+      "cmtLastSignedInUserId"
+    );
+
+  if (!accountId) return;
+
+  const pendingKey =
+    "cmtPendingSync_" + accountId;
+
+  if (
+    localStorage.getItem(pendingKey)
+    !== "true"
+  ) return;
+
+  try {
+
+    await saveTeamsToCloud();
+
+  } catch (error) {
+
+    console.error(
+      "Automatic sync failed:",
+      error
+    );
+
+  }
+
+}
+
+// Synchronize when internet returns.
+
+window.addEventListener(
+  "online",
+  retryPendingCloudSync
+);
+
+// Synchronize when reopening the app.
+
+window.addEventListener(
+  "load",
+  retryPendingCloudSync
+);
+
+// Synchronize when returning to the app.
+
+document.addEventListener(
+  "visibilitychange",
+  () => {
+
+    if (
+      document.visibilityState === "visible"
+    ) {
+
+      retryPendingCloudSync();
+
+    }
+
+  }
+);
+
+// Retry pending changes every 30 seconds.
+
+setInterval(
+  retryPendingCloudSync,
+  30000
+);
+
+  
 // renderHome();
 </script>
 
