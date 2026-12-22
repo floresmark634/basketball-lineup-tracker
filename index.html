@@ -10135,6 +10135,44 @@ if (!confirmed) {
 return;
 }
 
+try {
+
+  const deletedRecords =
+    getDeletedRecords();
+
+  const deletedGameKey =
+    String(team.id) + ":" +
+    String(game.id);
+
+  if (
+    !deletedRecords.games.includes(
+      deletedGameKey
+    )
+  ) {
+
+    deletedRecords.games.push(
+      deletedGameKey
+    );
+
+  }
+
+  saveDeletedRecords(deletedRecords);
+
+} catch (error) {
+
+  console.error(
+    "Game deletion tracking failed:",
+    error
+  );
+
+  alert(
+    "Unable to safely delete this game. Please try again."
+  );
+
+  return;
+
+}
+
 team.games =
 team.games.filter(
 game =>
