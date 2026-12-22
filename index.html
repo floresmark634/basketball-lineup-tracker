@@ -3217,237 +3217,139 @@ message.textContent =
 "Passkey enabled successfully.";
 
 }
+
 async function syncTeamsAfterLogin(userId) {
 
-const message =
-document.getElementById(
-"cloudLoginMessage"
-);
+  const message =
+    document.getElementById(
+      "cloudLoginMessage"
+    );
 
-const localTeams =
-loadTeams();
+  const accountId = String(userId);
 
-const lastUserId =
-localStorage.getItem(
-"cmtLastSignedInUserId"
-);
+  const lastUserId =
+    localStorage.getItem(
+      "cmtLastSignedInUserId"
+    );
 
-const sameUser =
-lastUserId === String(userId);
+  const sameUser =
+    lastUserId === accountId;
 
-const {
-data,
-error
-} =
-await supabaseClient
-.from("cmt_user_data")
-.select("teams")
-.eq("user_id", userId)
-.maybeSingle();
+  const pendingKey =
+    "cmtPendingSync_" + accountId;
 
-if (error) {
+  const localTeams = loadTeams();
 
-console.error(
-"Cloud load failed:",
-error
-);
+  try {
 
-message.textContent =
-"Signed in, but cloud data could not load.";
+    const {
+      data,
+      error
+    } =
+      await supabaseClient
+        .from("cmt_user_data")
+        .select("teams")
+        .eq("user_id", userId)
+        .maybeSingle();
 
-return;
-}
+    if (error) throw error;
 
-if (data && Array.isArray(data.teams)) {
+    // Preserve previous local data
+    // before switching accounts.
 
-let mergedTeams =
-data.teams;
+    if (!sameUser) {
 
-/*
-Only merge local offline data if
-this device was previously signed in
-to the SAME account.
-*/
+      localStorage.setItem(
+        "cmtAccountBackup_" +
+        (lastUserId || "unassigned"),
+        JSON.stringify(localTeams)
+      );
 
-if (sameUser) {
+      const activeGame =
+        localStorage.getItem(
+          ACTIVE_GAME_KEY
+        );
 
-const teamMap =
-new Map();
+      if (activeGame) {
 
-data.teams.forEach(team => {
+        localStorage.setItem(
+          "cmtActiveBackup_" +
+          (lastUserId || "unassigned"),
+          activeGame
+        );
 
-teamMap.set(
-String(team.id),
-JSON.parse(
-JSON.stringify(team)
-)
-);
+      }
 
-});
+      localStorage.removeItem(
+        ACTIVE_GAME_KEY
+      );
 
-localTeams.forEach(localTeam => {
+    }
 
-const key =
-String(localTeam.id);
+    localStorage.setItem(
+      "cmtLastSignedInUserId",
+      accountId
+    );
 
-const cloudTeam =
-teamMap.get(key);
+    const hasPendingChanges =
+      localStorage.getItem(
+        pendingKey
+      ) === "true";
 
-if (!cloudTeam) {
+    if (sameUser && hasPendingChanges) {
 
-teamMap.set(
-key,
-JSON.parse(
-JSON.stringify(localTeam)
-)
-);
+      teams = localTeams;
 
-return;
-}
+      await saveTeamsToCloud();
 
-/*
-Merge completed games.
-Keep cloud games and add any
-offline/local games that are missing.
-*/
+    } else {
 
-const gameMap =
-new Map();
+      teams =
+        Array.isArray(data?.teams)
+          ? data.teams
+          : sameUser
+            ? localTeams
+            : [];
 
-(cloudTeam.games || [])
-.forEach(game => {
+      localStorage.setItem(
+        TEAMS_KEY,
+        JSON.stringify(teams)
+      );
 
-gameMap.set(
-String(game.id),
-game
-);
+      if (!data) {
 
-});
+        localStorage.setItem(
+          pendingKey,
+          "true"
+        );
 
-(localTeam.games || [])
-.forEach(game => {
+        await saveTeamsToCloud();
 
-gameMap.set(
-String(game.id),
-game
-);
+      }
 
-});
+    }
 
-teamMap.set(
-key,
-{
-...cloudTeam,
-...localTeam,
-games:
-Array.from(
-gameMap.values()
-)
-}
-);
+    message.textContent =
+      localStorage.getItem(pendingKey)
+        ? "Signed in — changes awaiting sync."
+        : "Signed in — cloud data loaded.";
 
-});
+  } catch (error) {
 
-mergedTeams =
-Array.from(
-teamMap.values()
-);
+    console.error(
+      "Login synchronization failed:",
+      error
+    );
+
+    message.textContent =
+      "Cloud data could not load. Local data preserved.";
+
+    throw error;
+
+  }
 
 }
 
-teams =
-mergedTeams;
-
-localStorage.setItem(
-TEAMS_KEY,
-JSON.stringify(teams)
-);
-
-/*
-Remember which account owns the
-local data on this device.
-*/
-
-localStorage.setItem(
-"cmtLastSignedInUserId",
-String(userId)
-);
-
-/*
-If we merged offline changes,
-push the merged copy back to cloud.
-*/
-
-if (sameUser) {
-
-const {
-error: mergeSaveError
-} =
-await supabaseClient
-.from("cmt_user_data")
-.update({
-teams: teams,
-updated_at:
-new Date().toISOString()
-})
-.eq("user_id", userId);
-
-if (mergeSaveError) {
-
-console.error(
-"Offline merge save failed:",
-mergeSaveError
-);
-
-}
-
-}
-
-return;
-}
-
-/*
-Brand-new account:
-start completely empty.
-Do NOT import another account's
-local data.
-*/
-
-teams = [];
-
-localStorage.setItem(
-TEAMS_KEY,
-JSON.stringify(teams)
-);
-
-localStorage.setItem(
-"cmtLastSignedInUserId",
-String(userId)
-);
-
-const {
-error: saveError
-} =
-await supabaseClient
-.from("cmt_user_data")
-.insert({
-user_id: userId,
-teams: []
-});
-
-if (saveError) {
-
-console.error(
-"Initial cloud save failed:",
-saveError
-);
-
-message.textContent =
-"Signed in, but initial cloud save failed.";
-
-}
-
-}
 let teams = loadTeams();
 const storedDataVersion =
 getStoredDataVersion();
