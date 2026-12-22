@@ -3443,6 +3443,139 @@ localStorage.setItem(
 
 }
 
+
+function getDeletedRecords() {
+
+  const accountId =
+    localStorage.getItem(
+      "cmtLastSignedInUserId"
+    );
+
+  if (!accountId) {
+
+    return {
+      teams: [],
+      games: []
+    };
+
+  }
+
+  try {
+
+    const saved = JSON.parse(
+      localStorage.getItem(
+        "cmtDeletedRecords_" + accountId
+      ) || "{}"
+    );
+
+    return {
+
+      teams: Array.isArray(saved.teams)
+        ? saved.teams
+        : [],
+
+      games: Array.isArray(saved.games)
+        ? saved.games
+        : []
+
+    };
+
+  } catch (error) {
+
+    console.error(
+      "Could not read deletion records:",
+      error
+    );
+
+    throw error;
+
+  }
+
+}
+
+function saveDeletedRecords(records) {
+
+  const accountId =
+    localStorage.getItem(
+      "cmtLastSignedInUserId"
+    );
+
+  if (!accountId) {
+
+    throw new Error(
+      "No account available for deletion tracking."
+    );
+
+  }
+
+  localStorage.setItem(
+    "cmtDeletedRecords_" + accountId,
+    JSON.stringify(records)
+  );
+
+  localStorage.setItem(
+    "cmtPendingSync_" + accountId,
+    "true"
+  );
+
+}
+
+function mergeDeletedRecords(local, cloud) {
+
+  return {
+
+    teams: Array.from(
+      new Set([
+        ...(local?.teams || []),
+        ...(cloud?.teams || [])
+      ].map(String))
+    ),
+
+    games: Array.from(
+      new Set([
+        ...(local?.games || []),
+        ...(cloud?.games || [])
+      ].map(String))
+    )
+
+  };
+
+}
+
+function applyDeletedRecords(
+  teamList,
+  records
+) {
+
+  const deletedTeams =
+    new Set(records.teams.map(String));
+
+  const deletedGames =
+    new Set(records.games.map(String));
+
+  return teamList
+
+    .filter(team =>
+      !deletedTeams.has(String(team.id))
+    )
+
+    .map(team => ({
+
+      ...team,
+
+      games: (team.games || []).filter(
+        game =>
+          !deletedGames.has(
+            String(team.id) + ":" +
+            String(game.id)
+          )
+      )
+
+    }));
+
+}
+
+  
 function persistTeams() {
 
   localStorage.setItem(
