@@ -3540,21 +3540,37 @@ localStorage.setItem(
 }
 
 }
+
 function persistTeams() {
 
-localStorage.setItem(
-TEAMS_KEY,
-JSON.stringify(teams)
-);
+  localStorage.setItem(
+    TEAMS_KEY,
+    JSON.stringify(teams)
+  );
 
-localStorage.setItem(
-"basketballDataVersion",
-String(DATA_VERSION)
-);
+  localStorage.setItem(
+    "basketballDataVersion",
+    String(DATA_VERSION)
+  );
 
-saveTeamsToCloud();
+  const accountId =
+    localStorage.getItem(
+      "cmtLastSignedInUserId"
+    );
+
+  if (accountId) {
+
+    localStorage.setItem(
+      "cmtPendingSync_" + accountId,
+      "true"
+    );
+
+  }
+
+  saveTeamsToCloud();
 
 }
+
 /* =========================
 TEAM APPEARANCE ENGINE
 ========================= */
