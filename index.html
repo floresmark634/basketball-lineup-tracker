@@ -3094,21 +3094,36 @@ document
 renderHome();
 
 }
+
 function continueOffline() {
 
-document
-.getElementById("cloudLoginMessage")
-.textContent =
-"Offline mode — using data saved on this device.";
+  const message =
+    document.getElementById("cloudLoginMessage");
 
-document
-.getElementById("loginScreen")
-.classList
-.add("hidden");
+  const accountId =
+    localStorage.getItem("cmtLastSignedInUserId");
 
-renderHome();
+  if (!accountId) {
+
+    message.textContent =
+      "Please sign in online once on this device before using offline mode.";
+
+    return;
+
+  }
+
+  message.textContent =
+    "Offline mode — using your saved account data.";
+
+  document
+    .getElementById("loginScreen")
+    .classList
+    .add("hidden");
+
+  renderHome();
 
 }
+
 async function cloudSignUp() {
 
 const email =
