@@ -12974,6 +12974,107 @@ setInterval(
 );
 
   
+function updateCloudSyncStatus() {
+
+  let status =
+    document.getElementById("cmtCloudStatus");
+
+  if (!status) {
+
+    status = document.createElement("div");
+
+    status.id = "cmtCloudStatus";
+
+    status.style.cssText = `
+      text-align:center;
+      font-size:12px;
+      font-weight:700;
+      padding:3px 8px;
+      margin:0 auto 6px;
+      border-radius:8px;
+      width:fit-content;
+      background:#ffffff;
+    `;
+
+    const brand =
+      document.querySelector(".cmtBrand");
+
+    if (!brand) return;
+
+    brand.insertAdjacentElement(
+      "afterend",
+      status
+    );
+
+  }
+
+  const accountId =
+    localStorage.getItem(
+      "cmtLastSignedInUserId"
+    );
+
+  const pending =
+    accountId &&
+    localStorage.getItem(
+      "cmtPendingSync_" + accountId
+    ) === "true";
+
+  if (!accountId) {
+
+    status.textContent =
+      "Not connected to an account";
+
+    status.style.color = "#64748b";
+
+  } else if (!navigator.onLine) {
+
+    status.textContent =
+      "● Offline — saved on device";
+
+    status.style.color = "#b45309";
+
+  } else if (cmtCloudSaveRunning) {
+
+    status.textContent =
+      "↻ Syncing to cloud...";
+
+    status.style.color = "#2563eb";
+
+  } else if (pending) {
+
+    status.textContent =
+      "● Cloud sync pending";
+
+    status.style.color = "#b45309";
+
+  } else {
+
+    status.textContent =
+      "✓ No pending cloud changes";
+
+    status.style.color = "#166534";
+
+  }
+
+}
+
+window.addEventListener(
+  "online",
+  updateCloudSyncStatus
+);
+
+window.addEventListener(
+  "offline",
+  updateCloudSyncStatus
+);
+
+setInterval(
+  updateCloudSyncStatus,
+  1000
+);
+
+updateCloudSyncStatus();
+  
 // renderHome();
 </script>
 
