@@ -3336,6 +3336,14 @@ teams = applyDeletedRecords(
         JSON.stringify(teams)
       );
 
+
+if (data && Array.isArray(data.teams)) {
+
+  saveSyncBaseline(accountId, teams);
+
+}
+
+  
       if (!data) {
 
         localStorage.setItem(
@@ -3460,6 +3468,38 @@ localStorage.setItem(
 );
 
 }
+
+}
+
+
+function getSyncBaseline(accountId) {
+
+  const saved = localStorage.getItem(
+    "cmtSyncBaseline_" + accountId
+  );
+
+  if (saved === null) return null;
+
+  const baseline = JSON.parse(saved);
+
+  if (!Array.isArray(baseline)) {
+
+    throw new Error(
+      "Invalid synchronization baseline."
+    );
+
+  }
+
+  return baseline;
+
+}
+
+function saveSyncBaseline(accountId, teamList) {
+
+  localStorage.setItem(
+    "cmtSyncBaseline_" + accountId,
+    JSON.stringify(teamList)
+  );
 
 }
 
@@ -3836,6 +3876,14 @@ localStorage.setItem(
   "cmtDeletedRecords_" + accountId,
   JSON.stringify(mergedDeletedRecords)
 );
+
+
+saveSyncBaseline(
+  accountId,
+  mergedTeams
+);
+
+      
       localStorage.removeItem(pendingKey);
 
       console.log(
