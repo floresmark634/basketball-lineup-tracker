@@ -3944,6 +3944,13 @@ const deletionSnapshot =
     if (loadError) throw loadError;
 
    
+
+const mergedDeletedRecords =
+  mergeDeletedRecords(
+    localDeletedRecords,
+    cloudData?.deleted_records
+  );
+
 const baselineTeams =
   getSyncBaseline(accountId);
 
@@ -3951,9 +3958,21 @@ const conflicts = [];
 
 const combinedTeams = mergeSyncTeams(
 
-  baselineTeams,
-  localTeams,
-  cloudData?.teams || [],
+  applyDeletedRecords(
+    baselineTeams || [],
+    mergedDeletedRecords
+  ),
+
+  applyDeletedRecords(
+    localTeams,
+    mergedDeletedRecords
+  ),
+
+  applyDeletedRecords(
+    cloudData?.teams || [],
+    mergedDeletedRecords
+  ),
+
   conflicts
 
 );
@@ -3978,12 +3997,6 @@ if (conflicts.length > 0) {
   return;
 
 }
-
-    const mergedDeletedRecords =
-  mergeDeletedRecords(
-    localDeletedRecords,
-    cloudData?.deleted_records
-  );
 
 const mergedTeams =
   applyDeletedRecords(
