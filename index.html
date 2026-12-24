@@ -3505,6 +3505,120 @@ function syncValuesEqual(a, b) {
 
 }
 
+
+function reviewSyncConflicts() {
+
+  if (cmtCloudSaveRunning) {
+
+    alert("Synchronization is running. Please try again.");
+    return;
+
+  }
+
+  const accountId = localStorage.getItem(
+    "cmtLastSignedInUserId"
+  );
+
+  if (!accountId) return;
+
+  try {
+
+    const conflicts = JSON.parse(
+      localStorage.getItem(
+        "cmtSyncConflicts_" + accountId
+      ) || "[]"
+    );
+
+    if (!conflicts.length) {
+
+      alert("No synchronization conflicts.");
+      return;
+
+    }
+
+    const decisionKey =
+      "cmtSyncDecisions_" + accountId;
+
+    const decisions = [];
+
+    for (const conflict of conflicts) {
+
+      const choice = prompt(
+
+        "SYNC CONFLICT\n\n" +
+
+        conflict.label +
+
+        "\n\nLOCAL VERSION:\n" +
+        JSON.stringify(conflict.local, null, 2) +
+
+        "\n\nCLOUD VERSION:\n" +
+        JSON.stringify(conflict.cloud, null, 2) +
+
+        "\n\nEnter 1 to Keep Local." +
+        "\nEnter 2 to Keep Cloud." +
+        "\nCancel to Decide Later."
+
+      );
+
+      if (choice === null) return;
+
+      if (choice !== "1" && choice !== "2") {
+
+        alert("No changes made. Enter 1 or 2.");
+        return;
+
+      }
+
+      decisions.push({
+
+        ...conflict,
+
+        choice: choice === "1"
+          ? "local"
+          : "cloud"
+
+      });
+
+    }
+
+    localStorage.setItem(
+
+      "cmtConflictBackup_" +
+      accountId + "_" + Date.now(),
+
+      JSON.stringify(decisions)
+
+    );
+
+    localStorage.setItem(
+      decisionKey,
+      JSON.stringify(decisions)
+    );
+
+    localStorage.setItem(
+      "cmtPendingSync_" + accountId,
+      "true"
+    );
+
+    saveTeamsToCloud();
+
+  } catch (error) {
+
+    console.error(
+      "Conflict resolution failed:",
+      error
+    );
+
+    alert(
+      "Unable to resolve conflicts safely. Data preserved."
+    );
+
+  }
+
+}
+
+  
 function resolveSyncValue(
   baseline,
   local,
@@ -3538,6 +3652,60 @@ function resolveSyncValue(
 
   }
 
+
+
+const accountId = localStorage.getItem(
+  "cmtLastSignedInUserId"
+);
+
+if (accountId) {
+
+  const decisions = JSON.parse(
+    localStorage.getItem(
+      "cmtSyncDecisions_" + accountId
+    ) || "[]"
+  );
+
+  const decision = decisions.find(item =>
+
+    item.label === label &&
+
+    syncValuesEqual(
+      item.baseline,
+      baseline
+    ) &&
+
+    syncValuesEqual(
+      item.local,
+      local
+    ) &&
+
+    syncValuesEqual(
+      item.cloud,
+      cloud
+    )
+
+  );
+
+  if (decision) {
+
+    if (decision.choice === "local") {
+
+      return local;
+
+    }
+
+    if (decision.choice === "cloud") {
+
+      return cloud;
+
+    }
+
+  }
+
+}
+
+  
   conflicts.push({
 
     label: label,
@@ -4092,6 +4260,10 @@ saveSyncBaseline(
 
 localStorage.removeItem(
   "cmtSyncConflicts_" + accountId
+);
+
+localStorage.removeItem(
+  "cmtSyncDecisions_" + accountId
 );
 
       
@@ -13540,6 +13712,11 @@ const hasSyncConflicts =
       "cmtPendingSync_" + accountId
     ) === "true";
 
+
+status.onclick = null;
+status.style.cursor = "default";
+
+  
   if (!accountId) {
 
     status.textContent =
@@ -13550,8 +13727,16 @@ const hasSyncConflicts =
   
 } else if (hasSyncConflicts) {
 
-  status.textContent =
-    "⚠ Sync conflict — review required";
+  
+status.textContent =
+  "⚠ Sync conflict — tap to review";
+
+status.style.color = "#b91c1c";
+
+status.style.cursor = "pointer";
+
+status.onclick = reviewSyncConflicts;
+
 
   status.style.color = "#b91c1c";
 
