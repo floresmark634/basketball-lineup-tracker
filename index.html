@@ -3291,7 +3291,10 @@ async function syncTeamsAfterLogin(userId) {
       accountId
     );
 
-    
+ const hasPendingChanges =
+  localStorage.getItem(
+    pendingKey
+  ) === "true";   
 const mergedDeletedRecords =
   mergeDeletedRecords(
     getDeletedRecords(),
@@ -3303,7 +3306,7 @@ localStorage.setItem(
   JSON.stringify(mergedDeletedRecords)
 );
 
-    if (sameUser && hasPendingChanges) {
+if (sameUser && hasPendingChanges) {
 
       teams = applyDeletedRecords(
   localTeams,
