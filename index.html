@@ -11028,6 +11028,81 @@ reader.readAsText(file);
 
 /* SEASON DATA */
 
+
+function didPlayerAppear(game, playerId) {
+
+  const id = Number(playerId);
+
+  // Recorded playing time
+  if (
+    Number(
+      (game.playerSeconds || {})[playerId] || 0
+    ) > 0
+  ) {
+
+    return true;
+
+  }
+
+  // Recorded lineup participation
+  if (
+    Object.values(game.lineups || {})
+      .some(lineup =>
+        (lineup.playerIds || [])
+          .map(Number)
+          .includes(id)
+      )
+  ) {
+
+    return true;
+
+  }
+
+  // Recorded stint participation
+  if (
+    (game.stints || [])
+      .some(stint =>
+        (stint.playerIds || [])
+          .map(Number)
+          .includes(id)
+      )
+  ) {
+
+    return true;
+
+  }
+
+  // Recorded individual statistics
+  const player = (game.players || [])
+    .find(p => Number(p.id) === id);
+
+  if (!player) return false;
+
+  return [
+
+    "points",
+    "fgMade",
+    "fgAtt",
+    "threeMade",
+    "threeAtt",
+    "ftMade",
+    "ftAtt",
+    "oreb",
+    "dreb",
+    "ast",
+    "stl",
+    "blk",
+    "to",
+    "pf",
+    "plusMinus"
+
+  ].some(stat =>
+    Number(player[stat] || 0) !== 0
+  );
+
+}
+
+  
 function getSeasonData(games = null) {
 const team =
 getSelectedTeam();
@@ -11069,55 +11144,19 @@ team.games
 gamesToUse
 .forEach(game => {
 
-const appearedIds =
-new Set();
 
-/*
-For new timed games, a player only gets
-a game played if they actually logged
-more than zero seconds.
+const appearedIds = new Set();
 
-For old games, use the old lineup method.
-*/
+(game.players || []).forEach(player => {
 
-if (game.timingVersion) {
+  if (didPlayerAppear(game, player.id)) {
 
-Object.entries(
-game.playerSeconds || {}
-)
-.forEach(
-([id,seconds]) => {
+    appearedIds.add(Number(player.id));
 
-if (
-Number(seconds) > 0
-) {
-
-appearedIds.add(
-Number(id)
-);
-
-}
-}
-);
-
-} else {
-
-Object.values(
-game.lineups || {}
-)
-.forEach(lineup => {
-
-(lineup.playerIds || [])
-.forEach(id => {
-
-appearedIds.add(
-Number(id)
-);
+  }
 
 });
 
-});
-}
 
 /*
 Aggregate lineup data.
