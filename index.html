@@ -3472,6 +3472,209 @@ localStorage.setItem(
 }
 
 
+function syncComparable(value) {
+
+  if (Array.isArray(value)) {
+
+    return value.map(syncComparable);
+
+  }
+
+  if (value !== null &&
+      typeof value === "object") {
+
+    return Object.fromEntries(
+      Object.keys(value)
+        .sort()
+        .map(key => [
+          key,
+          syncComparable(value[key])
+        ])
+    );
+
+  }
+
+  return value;
+
+}
+
+function syncValuesEqual(a, b) {
+
+  return JSON.stringify(syncComparable(a)) ===
+         JSON.stringify(syncComparable(b));
+
+}
+
+function resolveSyncValue(
+  baseline,
+  local,
+  cloud,
+  label,
+  conflicts
+) {
+
+  if (syncValuesEqual(local, cloud)) {
+
+    return local;
+
+  }
+
+  if (local === undefined) return cloud;
+  if (cloud === undefined) return local;
+
+  if (baseline !== undefined) {
+
+    if (syncValuesEqual(local, baseline)) {
+
+      return cloud;
+
+    }
+
+    if (syncValuesEqual(cloud, baseline)) {
+
+      return local;
+
+    }
+
+  }
+
+  conflicts.push({
+
+    label: label,
+    baseline: baseline,
+    local: local,
+    cloud: cloud
+
+  });
+
+  return cloud;
+
+}
+
+function mergeSyncTeams(
+  baselineTeams,
+  localTeams,
+  cloudTeams,
+  conflicts
+) {
+
+  const baselineMap = new Map(
+    (baselineTeams || []).map(
+      team => [String(team.id), team]
+    )
+  );
+
+  const localMap = new Map(
+    localTeams.map(
+      team => [String(team.id), team]
+    )
+  );
+
+  const cloudMap = new Map(
+    cloudTeams.map(
+      team => [String(team.id), team]
+    )
+  );
+
+  const teamIds = new Set([
+    ...cloudMap.keys(),
+    ...localMap.keys()
+  ]);
+
+  const merged = [];
+
+  for (const id of teamIds) {
+
+    const base = baselineMap.get(id);
+    const local = localMap.get(id);
+    const cloud = cloudMap.get(id);
+
+    if (!local || !cloud) {
+
+      merged.push(local || cloud);
+      continue;
+
+    }
+
+    const team = { id: local.id };
+
+    const fields = new Set([
+      ...Object.keys(base || {}),
+      ...Object.keys(local),
+      ...Object.keys(cloud)
+    ]);
+
+    fields.delete("id");
+    fields.delete("games");
+
+    for (const field of fields) {
+
+      team[field] = resolveSyncValue(
+
+        base?.[field],
+        local[field],
+        cloud[field],
+
+        "Team " + id + " — " + field,
+
+        conflicts
+
+      );
+
+    }
+
+    const baseGames = new Map(
+      (base?.games || []).map(
+        game => [String(game.id), game]
+      )
+    );
+
+    const localGames = new Map(
+      (local.games || []).map(
+        game => [String(game.id), game]
+      )
+    );
+
+    const cloudGames = new Map(
+      (cloud.games || []).map(
+        game => [String(game.id), game]
+      )
+    );
+
+    const gameIds = new Set([
+      ...cloudGames.keys(),
+      ...localGames.keys()
+    ]);
+
+    team.games = [];
+
+    for (const gameId of gameIds) {
+
+      const game = resolveSyncValue(
+
+        baseGames.get(gameId),
+        localGames.get(gameId),
+        cloudGames.get(gameId),
+
+        "Team " + id + " — Game " + gameId,
+
+        conflicts
+
+      );
+
+      if (game) team.games.push(game);
+
+    }
+
+    merged.push(team);
+
+  }
+
+  return merged;
+
+}
+  
+
 function getSyncBaseline(accountId) {
 
   const saved = localStorage.getItem(
@@ -3740,51 +3943,41 @@ const deletionSnapshot =
 
     if (loadError) throw loadError;
 
-    const teamMap = new Map();
+   
+const baselineTeams =
+  getSyncBaseline(accountId);
 
-    (cloudData?.teams || []).forEach(team => {
+const conflicts = [];
 
-      teamMap.set(String(team.id), team);
+const combinedTeams = mergeSyncTeams(
 
-    });
+  baselineTeams,
+  localTeams,
+  cloudData?.teams || [],
+  conflicts
 
-    localTeams.forEach(localTeam => {
+);
 
-      const key = String(localTeam.id);
+if (conflicts.length > 0) {
 
-      const cloudTeam = teamMap.get(key);
+  localStorage.setItem(
 
-      if (!cloudTeam) {
+    "cmtSyncConflicts_" + accountId,
 
-        teamMap.set(key, localTeam);
-        return;
+    JSON.stringify(conflicts)
 
-      }
+  );
 
-      const gameMap = new Map();
+  console.warn(
 
-      (cloudTeam.games || []).forEach(game => {
+    "Cloud sync paused: conflicting edits.",
+    conflicts
 
-        gameMap.set(String(game.id), game);
+  );
 
-      });
+  return;
 
-      (localTeam.games || []).forEach(game => {
-
-        gameMap.set(String(game.id), game);
-
-      });
-
-      teamMap.set(key, {
-
-        ...cloudTeam,
-        ...localTeam,
-
-        games: Array.from(gameMap.values())
-
-      });
-
-    });
+}
 
     const mergedDeletedRecords =
   mergeDeletedRecords(
@@ -3794,7 +3987,7 @@ const deletionSnapshot =
 
 const mergedTeams =
   applyDeletedRecords(
-    Array.from(teamMap.values()),
+    combinedTeams,
     mergedDeletedRecords
   );
 
