@@ -4076,6 +4076,11 @@ saveSyncBaseline(
   mergedTeams
 );
 
+
+localStorage.removeItem(
+  "cmtSyncConflicts_" + accountId
+);
+
       
       localStorage.removeItem(pendingKey);
 
@@ -13467,6 +13472,18 @@ setInterval(
   
 function updateCloudSyncStatus() {
 
+  
+const conflictAccountId =
+  localStorage.getItem(
+    "cmtLastSignedInUserId"
+  );
+
+const hasSyncConflicts =
+  conflictAccountId &&
+  localStorage.getItem(
+    "cmtSyncConflicts_" + conflictAccountId
+  ) !== null;
+
   let status =
     document.getElementById("cmtCloudStatus");
 
@@ -13517,7 +13534,16 @@ function updateCloudSyncStatus() {
 
     status.style.color = "#64748b";
 
-  } else if (!navigator.onLine) {
+  
+} else if (hasSyncConflicts) {
+
+  status.textContent =
+    "⚠ Sync conflict — review required";
+
+  status.style.color = "#b91c1c";
+
+} else if (!navigator.onLine) {
+
 
     status.textContent =
       "● Offline — saved on device";
